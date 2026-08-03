@@ -1,0 +1,4253 @@
+I. TCP 
+1. san pham // object class: ## import java.io.Serializable;
+import java.io.*;
+public class Product implements Serializable{
+    private static final long serialVersionUID = 20231107;
+    private int id, discount;
+    private double price;
+    private String name;
+    public Product(int id, double price, String name) {
+        this.id = id;
+        this.price = price;
+        this.name = name;
+    }
+    public double getPrice() {
+        return price;
+    }
+    public void setDiscount(int discount) {
+        this.discount = discount;
+    }
+    @Override
+    public String toString() {
+        return "Product{" + "id=" + id + ", discount=" + discount + ", price=" + price + ", name=" + name + '}';
+    }
+}
+import java.io.*;
+import java.net.*;
+import TCP.Product;
+public class SanPham {
+    public static void main(String[] args) throws IOException, ClassNotFoundException{
+        Socket socket = new Socket("203.162.10.109", 2209);
+        ObjectOutputStream out = new ObjectOutputStream(socket.getOutputStream());
+        ObjectInputStream in = new ObjectInputStream(socket.getInputStream());
+        //a.
+        String code = "B21DCCN370;151GNZvT";
+        out.writeObject(code);
+        out.flush();
+        //b.
+        Product product = (Product) in.readObject();
+        System.out.println("San pham ban dau: " + product);
+        //c.
+        int x = (int) product.getPrice();
+        int tong = 0;
+        while(x > 0){
+            tong+=x%10;
+            x/=10;
+        }
+        product.setDiscount(tong);
+        //d.
+        System.out.println("San pham luc sau: " + product);
+        out.writeObject(product);
+        out.flush();
+        //Đóng kết nối, chú ý là phải có phần này nếu không sẽ bị máy chấm ngoại lệ
+        in.close();
+        out.close();
+        socket.close();
+    }
+}
+
+2. sinh vien
+import java.io.*;
+public class Student implements Serializable {
+    private static final long serialVersionUID = 20151107;
+    private int id;
+    private String code, gpaLetter;
+    private float gpa;
+    public Student(int id, String code, float gpa) {
+        this.id = id;
+        this.code = code;
+        this.gpa = gpa;
+    }
+    public float getGpa() {
+        return gpa;
+    }
+    public void setGpaLetter(String gpaLetter) {
+        this.gpaLetter = gpaLetter;
+    }
+    @Override
+    public String toString() {
+        return this.id + " " + this.code + " " + this.gpa + " " + this.gpaLetter;
+    }
+}
+import java.io.*;
+import java.net.*;
+import TCP.Student;
+public class SinhVien {
+    public static void main(String[] args) throws IOException, ClassNotFoundException{
+        Socket socket = new Socket("203.162.10.109", 2209);
+        ObjectOutputStream out = new ObjectOutputStream(socket.getOutputStream());
+        ObjectInputStream in = new ObjectInputStream(socket.getInputStream());
+        //a.
+        String code = "B21DCCN222;j5ELZdmS";
+        out.writeObject(code);
+        out.flush();
+        //b.
+        Student student = (Student) in.readObject();
+        System.out.println("Sinh vien ban dau: " + student);
+        //c.
+        float x = student.getGpa();
+        if (x >= 3.7) student.setGpaLetter("A");
+        else if (x >= 3.0) student.setGpaLetter("B");
+        else if (x >= 2.0) student.setGpaLetter("C");
+        else if (x >= 1.0) student.setGpaLetter("D");
+        else student.setGpaLetter("F");
+        //d.
+        System.out.println("Sinh vien luc sau: " + student);
+        out.writeObject(student);
+        out.flush();
+    }
+}
+
+3. dao nguoc doan dai k
+import java.io.*;
+import java.net.*;
+import java.util.*;
+public class DaoNguocDoanDaiK {
+    public static void main(String[] args) throws IOException{
+        Socket socket = new Socket("203.162.10.109", 2207);
+        DataInputStream in = new DataInputStream(socket.getInputStream());
+        DataOutputStream out = new DataOutputStream(socket.getOutputStream());
+        String code = "B21DCCN169;dCNDHojG";
+        out.writeUTF(code);
+        out.flush();
+        //Nhận k và dãy số
+        int k = in.readInt(); System.out.println(k);
+        String s = in.readUTF(); System.out.println(s);
+        //Chuyển chuỗi thành dãy số
+        ArrayList<Integer>a = new ArrayList<>();
+        String []tmp = s.trim().split(",");
+        for(String x: tmp) a.add(Integer.parseInt(x.trim()));
+        //Chuyển vào dãy kết quả
+        ArrayList<Integer>res = new ArrayList<>();
+        int n = a.size();
+        for(int i = 0;i<n;i+=k){
+            int j = Math.min(i + k - 1, n - 1);
+            for(int o = j; o >= i; o--) res.add(a.get(o)); //Đưa từng đoạn đảo ngược
+        }
+        String ans = "";
+        for(int i = 0;i<n;i++){
+            ans+=String.format("%d", res.get(i));
+            if(i!=n-1) ans+=",";
+        }
+        System.out.println(ans);
+        out.writeUTF(ans);
+        out.flush();
+        in.close();
+        out.close();
+        socket.close();
+    }
+}
+
+4. dia chi
+import java.io.*;
+import java.net.*;
+import TCP.Address;
+public class DiaChi {
+    public static String chuanHoa0(String s){//Viết hoa chữ cái đầu, còn lại thường
+        return Character.toUpperCase(s.charAt(0)) + s.substring(1).toLowerCase();
+    }
+    public static String chuanHoa1 (String s){ //Chuẩn hoá địa chỉ
+        String ans = "";
+        String []tmp = s.trim().split("\\s+");
+        for(String x: tmp) ans+=chuanHoa0(loaiBo1(x)) + " ";
+        return ans;
+    }
+    public static String loaiBo1 (String s){ //Loại bỏ ký tự đặc biệt
+        String ans = "";
+        for(char x: s.toCharArray()){
+            if(Character.isAlphabetic(x) || Character.isDigit(x)) ans+=String.format("%c", x);
+        }
+        return ans;
+    }
+    public static String loaiBo2 (String s){ //Loại bỏ ký tự đặc biệt
+        String ans = "";
+        for(char x: s.toCharArray()){
+            if(Character.isDigit(x) || x=='-') ans+=String.format("%c", x);
+        }
+        return ans;
+    }
+    public static void main(String[] args) throws Exception{
+        Socket socket = new Socket("203.162.10.109", 2209);
+        ObjectOutputStream out = new ObjectOutputStream(socket.getOutputStream());
+        ObjectInputStream in = new ObjectInputStream(socket.getInputStream());
+        String code = "B22DCCN786;AjecapMw";
+        out.writeObject(code);
+        out.flush();
+        Address ad = (Address)in.readObject();
+        System.out.println(ad);
+        ad.setAddressLine(chuanHoa1(ad.getAddressLine()));
+        ad.setPostalCode(loaiBo2(ad.getPostalCode()));
+        System.out.println(ad);
+        out.writeObject(ad);
+        out.flush();
+        in.close();out.close();socket.close();
+    }
+}
+
+5. doi chieu bien thien
+import java.io.*;
+import java.net.*;
+import java.util.*;
+public class DoiChieuBienThien {
+    public static void main(String[] args) throws IOException{
+        Socket socket = new Socket("203.162.10.109", 2207);
+        DataInputStream in = new DataInputStream(socket.getInputStream());
+        DataOutputStream out = new DataOutputStream(socket.getOutputStream());
+        String code = "B21DCCN169;oNGj55wV";
+        out.writeUTF(code);
+        out.flush();
+        //Nhận dãy số
+        String s = in.readUTF(); System.out.println(s);
+        //Chuyển chuỗi thành dãy số
+        ArrayList<Integer>a = new ArrayList<>();
+        String []tmp = s.trim().split(",");
+        for(String x: tmp) a.add(Integer.parseInt(x.trim()));
+        //Chuyển vào dãy kết quả
+        int bienThien = 0, n = a.size();
+        for(int i = 0;i< n - 1;i++) bienThien+=Math.abs(a.get(i) - a.get(i + 1));
+        int doiChieu = 0;
+        for (int i = 1; i < n - 1; i++) {
+            if ((a.get(i) > a.get(i - 1) && a.get(i) > a.get(i + 1)) ||(a.get(i) < a.get(i - 1) && a.get(i) < a.get(i + 1)))  doiChieu++;
+        }
+        out.writeInt(doiChieu); System.out.println(doiChieu);
+        out.writeInt(bienThien); System.out.println(bienThien);
+        in.close(); out.close(); socket.close();
+    }
+}
+
+6. nen rle
+import java.io.*;
+import java.net.*;
+import java.util.*;
+public class NenRLE {
+    public static String xauDao(String s){
+        String res = "";
+        for(int i = s.length() - 1;i>=0;i--) res+=String.format("%c", s.charAt(i));
+        return res;
+    }
+    public static String RLE(String s){
+        int cnt = 1;
+        String ans = "";
+        for (int i = 1; i < s.length(); i++) {
+            if (s.charAt(i) == s.charAt(i - 1))cnt++;
+            else {
+                ans+=String.format("%c", s.charAt(i - 1));
+                if(cnt >=2) ans+= String.format("%d", cnt);
+                cnt = 1;
+            }
+        }
+        ans+=String.format("%c", s.charAt(s.length() - 1));
+        if(cnt >=2) ans+= String.format("%d", cnt);
+        return ans;
+    }
+    public static void main(String[] args) throws Exception{
+        Socket socket = new Socket("203.162.10.109", 2208);
+        BufferedReader br = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+        BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream()));
+        String code = "B21DCCN169;ji3fQD3Q";
+        bw.write(code); bw.newLine(); bw.flush();
+        //Nhận xâu
+        String s = br.readLine(); System.out.println(s);
+        String []tmp = s.trim().split("\\s+");
+        ArrayList<String>a = new ArrayList<>();
+         // Đảo ngược từng từ rồi nén RLE
+        for (String word : tmp) {
+            String dao = xauDao(word);
+            String nen = RLE(dao);
+            a.add(nen);
+        }
+        // Ghép lại thành chuỗi kết quả
+        String res = String.join(" ", a);
+        System.out.println(res);
+        bw.write(res); bw.newLine(); bw.flush();
+        br.close();
+        bw.close();
+        socket.close();
+    }
+
+}
+
+7. sap xep theo do dai
+import java.io.*;
+import java.net.*;
+import java.util.*;
+public class SapXepTheoDoDai {
+    public static void main(String[] args) throws Exception{
+        Socket socket = new Socket("203.162.10.109", 2208);
+        BufferedReader br = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+        BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream()));
+        String code = "B21DCCN169;we3kcWxZ";
+        bw.write(code); bw.newLine(); bw.flush();
+        //Nhận xâu
+        String s = br.readLine(); System.out.println(s);
+        String []tmp = s.trim().split("\\s+");
+        ArrayList<String>a = new ArrayList<>();
+        for(String x: tmp) a.add(x);
+        int n = a.size();
+        Collections.sort(a, new Comparator<String>() {
+            @Override
+            public int compare(String s1, String s2) {
+                return s1.length() - s2.length();
+            }
+        });
+        String ans = "";
+        for(int i = 0;i<n - 1;i++) ans+=a.get(i) + ", ";
+        ans+=a.get(n - 1);
+        System.out.println(ans);
+        bw.write(ans); bw.newLine(); bw.flush();
+    }
+}
+
+8. tong cac so Nguyen to
+import java.io.*;
+import java.net.*;
+import java.util.*;
+public class TongCacSNT{
+    public static int check(int n){
+        if(n<=1) return 0;
+        for(int i = 2;i<=(int)Math.sqrt(n);i++){
+            if(n%i==0) return 0;
+        }
+        return 1;
+    }
+    public static void main(String[] args) throws IOException{
+        Socket socket = new Socket("203.162.10.109", 2206);
+        InputStream in = socket.getInputStream();
+        OutputStream out = socket.getOutputStream();
+        //MSV mã đề
+        String code = "B21DCCN377;htKatHFO";
+        out.write(code.getBytes());
+        out.flush();
+        //Đọc xâu
+        byte[] buffer = new byte[1024];
+        int bytesRead = in.read(buffer);
+        String s = new String(buffer, 0, bytesRead);
+        System.out.println(s);
+        //Chuyển xâu thành dãy số
+        ArrayList<Integer>a = new ArrayList<>();
+        String []a1 = s.trim().split(",");
+        for(String x: a1) a.add(Integer.parseInt(x));
+        //Xử lí
+        int tong = 0;
+        for(int x: a){
+            if(check(x)==1)tong+=x;
+        }
+        String ans = String.format("%d", tong);
+        System.out.println(ans);
+        out.write(ans.getBytes());
+        out.flush();
+        in.close();
+        out.close();
+        socket.close();
+    }
+}
+
+9. tong nhan hai trung binh
+import java.io.*;
+import java.net.*;
+import java.util.*;
+public class Tong_x2_TB{
+    public static void main(String[] args) throws IOException{
+        Socket socket = new Socket("203.162.10.109", 2206);
+        InputStream in = socket.getInputStream();
+        OutputStream out = socket.getOutputStream();
+        //MSV mã đề
+        String code = "B21DCCN169;TL9Pol9D";
+        out.write(code.getBytes());
+        out.flush();
+        //Đọc xâu
+        byte[] buffer = new byte[1024];
+        int bytesRead = in.read(buffer);
+        String s = new String(buffer, 0, bytesRead);
+        System.out.println(s);
+        //Chuyển xâu thành dãy số
+        ArrayList<Integer>a = new ArrayList<>();
+        String []a1 = s.trim().split(",");
+        for(String x: a1) a.add(Integer.parseInt(x));
+        Collections.sort(a);
+        //Xử lí
+        ///Tính TBC
+        int tong = 0, n = a.size();
+        for(int i = 0;i<n;i++) tong+=a.get(i);
+        float tbc = (float)tong/n;
+        ///Khởi trị 2 số và khoảng cách
+        float kcach = Float.MAX_VALUE, mucTieu = 2 * tbc;//Khoảng cách giữa cụm tổng 2 số với tbc
+        int so1 = 0, so2 = 0;
+        //Tìm số gần TB nhất
+        for(int i = 0;i<n;i++){
+            for(int j = i + 1;j<n;j++){
+                int sum = a.get(i) + a.get(j);
+                float hieu = Math.abs(sum - mucTieu);
+                if (hieu < kcach) {
+                    kcach = hieu;
+                    so1 = a.get(i);
+                    so2 = a.get(j);
+                }
+            }
+        }
+        String ans = String.format("%d,%d", so1, so2);
+        System.out.println(ans);
+        out.write(ans.getBytes());
+        out.flush();
+        in.close();
+        out.close();
+        socket.close();
+    }
+}
+
+10. vi tri can bang
+import java.io.*;
+import java.net.*;
+import java.util.*;
+public class ViTriCanBang{
+    public static void main(String[] args) throws IOException{
+        Socket socket = new Socket("203.162.10.109", 2206);
+        InputStream in = socket.getInputStream();
+        OutputStream out = socket.getOutputStream();
+        //MSV mã đề
+        String code = "B21DCCN169;zmNHK0Y7";
+        out.write(code.getBytes());
+        out.flush();
+        //Đọc xâu
+        byte[] buffer = new byte[1024];
+        int bytesRead = in.read(buffer);
+        String s = new String(buffer, 0, bytesRead);
+        System.out.println(s);
+        //Chuyển xâu thành dãy số
+        ArrayList<Integer>a = new ArrayList<>();
+        String []a1 = s.trim().split(",");
+        for(String x: a1) a.add(Integer.parseInt(x));
+        //Xử lí
+        ///Xét từng vị trí rồi tính độ lệch giữa mảng trái và mảng phải
+        int n = a.size(), pos = 0, res = Integer.MAX_VALUE, tongTrai = 0, tongPhai = 0;
+        for(int i = 1;i<n - 1;i++){
+            int tong1 = 0, tong2 = 0;
+            for (int j = 0; j < i; j++) tong1 += a.get(j);
+            for (int j = i + 1; j < n; j++) tong2 += a.get(j);
+            int hieu = Math.abs(tong1 - tong2);
+            if (hieu < res) {
+                res = hieu;
+                pos = i;
+                tongTrai = tong1;
+                tongPhai = tong2;
+            }
+        }
+        String ans = String.format("%d,%d,%d,%d", pos, tongTrai, tongPhai, res);
+        System.out.println(ans);
+        out.write(ans.getBytes());
+        out.flush();
+        in.close();
+        out.close();
+        socket.close();
+    }
+}
+
+11. he co so 8, he co so tam
+import java.io.*;
+import java.net.*;
+import java.util.*;
+public class HeCoSo8 {
+    public static void main(String[] args) throws Exception{
+        Socket socket = new Socket("203.162.10.109", 2207);
+        DataInputStream in = new DataInputStream(socket.getInputStream());
+        DataOutputStream out = new DataOutputStream(socket.getOutputStream());
+        String code = "B21DCCN377;0LTGyX4p";
+        out.writeUTF(code);
+        out.flush();
+        int n = in.readInt(); System.out.println(n);
+        String oct = Integer.toOctalString(n), hex = Integer.toHexString(n).toUpperCase();
+        out.writeUTF(oct + ";" + hex); out.flush();
+        in.close();out.close();socket.close();
+    }
+}
+
+12. sinh ra chuoi tu so n ban dau, n = 1 dung lai
+import java.io.*;
+import java.net.*;
+import java.util.*;
+public class DaySoCollazt{
+    public static void main(String[] args) throws IOException{
+        Socket socket = new Socket("203.162.10.109", 2206);
+        InputStream in = socket.getInputStream();
+        OutputStream out = socket.getOutputStream();
+        //Gửi mã sinh viên, mã đề
+        String code = "B22DCCN007;BDF0CKv5";
+        out.write(code.getBytes());
+        out.flush();
+        //Đọc luồng byte
+        byte[] buffer = new byte[1024];
+        int bytesRead = in.read(buffer);
+        String s = new String(buffer, 0, bytesRead);
+        System.out.println(s);
+        //Nhận số n
+        int n = Integer.parseInt(s);
+        ArrayList<Integer>ans = new ArrayList<>();
+        while (n != 1){
+            ans.add(n);
+            if (n % 2 == 1) n = 3 * n + 1;
+            else n /= 2;
+        }
+        ans.add(1);
+        int S = ans.size();
+        String res = "";
+        for(int i = 0; i < S - 1; i++) res += String.format("%d ", ans.get(i));
+        res += String.format("%d; %d", ans.get(S - 1), S);
+        System.out.println(res);
+        out.write(res.getBytes()); out.flush();
+        //Đóng kết nối
+        in.close(); out.close(); socket.close();
+    }
+}
+
+13. chuyen sang he co so hai va muoi sau, he nhi phan va thap luc phan
+import java.io.*;
+import java.net.*;
+import java.util.*;
+public class HeCoSo2Va16 {
+    public static void main(String[] args) throws Exception{
+        Socket socket = new Socket("203.162.10.109", 2207);
+        DataInputStream in = new DataInputStream(socket.getInputStream());
+        DataOutputStream out = new DataOutputStream(socket.getOutputStream());
+        String code = "B22DCCN008;UsLuWWET ";
+        out.writeUTF(code);
+        out.flush();
+        int n = in.readInt(); System.out.println(n);
+        String bin = Integer.toBinaryString(n), hex = Integer.toHexString(n).toUpperCase();
+        out.writeUTF(bin + ";" + hex); out.flush();
+        in.close();out.close();socket.close();
+    }
+}
+
+14. chuyen tu he thap phan sang nhi phan
+import java.io.*;
+import java.net.*;
+import java.util.*;
+public class HeCoSo2 {
+    public static void main(String[] args) throws Exception{
+        Socket socket = new Socket("203.162.10.109", 2207);
+        DataInputStream in = new DataInputStream(socket.getInputStream());
+        DataOutputStream out = new DataOutputStream(socket.getOutputStream());
+        String code = "B22DCCN017;hNO8EoAz";
+        out.writeUTF(code);
+        out.flush();
+        int n = in.readInt(); System.out.println(n);
+        String bin = Integer.toBinaryString(n);
+        out.writeUTF(bin); out.flush();
+        in.close();out.close();socket.close();
+    }
+}
+
+15. day con khong lap dai nhat, dai nhat khong lap
+import java.io.*;
+import java.net.*;
+import java.util.*;
+public class DayConKhongLapDaiNhat {
+    public static void main(String[] args) throws Exception{
+        //
+        Socket socket = new Socket("203.162.10.109", 2206);
+        InputStream in = socket.getInputStream();
+        OutputStream out = socket.getOutputStream();
+        //
+        String code = "B21DCCN214;HyHAk4P5";
+        out.write(code.getBytes());
+        out.flush();
+        //
+        byte[] buffer = new byte[1024];
+        int bytesRead = in.read(buffer);
+        String s = new String(buffer, 0, bytesRead);
+        System.out.println(s);
+        //
+        int ans = 0;//độ dài xâu con dài nhất không lặp
+        String strMax = "";//dãy con dài nhất không lặp
+        String res = "";
+        for(int i = 0;i<s.length();i++){
+            int []cnt = new int[256];
+            String tmp = "";
+            for(int j = i;j<s.length();j++){
+                if(cnt[s.charAt(j)]==1) break;
+                else{
+                    cnt[s.charAt(j)]=1;
+                    tmp+=s.charAt(j);
+                    if(tmp.length() > strMax.length()){ 
+                        strMax = tmp;
+                        ans = tmp.length();
+                    }
+                }
+            }
+        }
+        res = String.format("%s;%d", strMax, ans);
+        System.out.println(res);
+        //
+        out.write(res.getBytes());
+        out.flush();
+    }
+}
+
+16. day con tang dai nhat
+import java.io.*;
+import java.net.*;
+import java.util.*;
+public class DayConKhongLapDaiNhat {
+    public static void main(String[] args) throws Exception{
+        //
+        Socket socket = new Socket("203.162.10.109", 2206);
+        InputStream in = socket.getInputStream();
+        OutputStream out = socket.getOutputStream();
+        //
+        String code = "B21DCCN214;HyHAk4P5";
+        out.write(code.getBytes());
+        out.flush();
+        //
+        byte[] buffer = new byte[1024];
+        int bytesRead = in.read(buffer);
+        String s = new String(buffer, 0, bytesRead);
+        System.out.println(s);
+        //
+        int ans = 0;//độ dài xâu con dài nhất không lặp
+        String strMax = "";//dãy con dài nhất không lặp
+        String res = "";
+        for(int i = 0;i<s.length();i++){
+            int []cnt = new int[256];
+            String tmp = "";
+            for(int j = i;j<s.length();j++){
+                if(cnt[s.charAt(j)]==1) break;
+                else{
+                    cnt[s.charAt(j)]=1;
+                    tmp+=s.charAt(j);
+                    if(tmp.length() > strMax.length()){ 
+                        strMax = tmp;
+                        ans = tmp.length();
+                    }
+                }
+            }
+        }
+        res = String.format("%s;%d", strMax, ans);
+        System.out.println(res);
+        //
+        out.write(res.getBytes());
+        out.flush();
+    }
+}
+
+17. dem tan suat ki tu ( >= 2 ) (tan suat xuat hien hon hoac bang 2) 
+import java.io.*;
+import java.net.*;
+import java.util.*;
+public class Dem {
+    public static void main(String[] args) throws IOException{
+        Socket socket = new Socket("203.162.10.109", 2208);
+        BufferedReader br = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+        BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream()));
+        String code = "B21DCCN222;CVkVQheX";
+        bw.write(code);
+        bw.newLine();
+        bw.flush();
+        String s = br.readLine();
+        System.out.println(s);
+        int[] cnt = new int[256]; 
+        for (char x : s.toCharArray()) {
+            if (Character.isLetter(x)||Character.isDigit(x)) cnt[x]++;
+        }
+        String ans = "";
+        for(char x: s.toCharArray()){
+            if(cnt[x]>=2){
+                ans += x + ":" + cnt[x] + ",";
+                cnt[x] = 0;
+            }
+        }
+        System.out.println(ans);
+        bw.write(ans);
+        bw.newLine();
+        bw.flush();
+        socket.close();
+    }
+}
+
+18. hieu hai tap hop
+import java.io.*;
+import java.net.*;
+import java.util.*;
+public class HieuHaiTapHop {
+    public static void main(String[] args) throws Exception{
+        Socket socket = new Socket("203.162.10.109", 2208);
+        BufferedReader br = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+        BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream()));
+        String code = "B21DCCN003;vYbP7vOA";
+        bw.write(code); bw.newLine(); bw.flush();
+        String s1 = br.readLine(); System.out.println(s1);
+        String s2 = br.readLine(); System.out.println(s2);
+        String ans = "";
+        int []cnt = new int[10005]; 
+        for(char x: s2.toCharArray()) cnt[x]++;
+        for(char x: s1.toCharArray()){
+            if(cnt[x]==0) ans+=x;
+        }
+        System.out.println(ans);
+        bw.write(ans); bw.newLine(); bw.flush();
+    }
+}
+
+19. khach hang
+import java.io.*;
+import java.net.*;
+import TCP.Customer;
+public class KhachHang {
+    public static void main(String[] args) throws Exception{
+        // Kết nối tới server
+        Socket socket = new Socket("203.162.10.109", 2209);
+        ObjectOutputStream out = new ObjectOutputStream(socket.getOutputStream());
+        ObjectInputStream in = new ObjectInputStream(socket.getInputStream());
+        // a. Gửi mã sinh viên và mã câu hỏi
+        String code = "B21DCCN004;6Tw3qHNF";
+        out.writeObject(code);
+        out.flush();
+        // b. Nhận đối tượng Customer từ server
+        Customer customer = (Customer) in.readObject();
+        System.out.println(customer);
+        // c. Chuẩn hóa thông tin khách hàng
+        //Chuẩn hoá tên
+        String []tenTmp = customer.getName().split("\\s+");
+        String tenMoi = "";
+        tenMoi+=tenTmp[tenTmp.length - 1].toUpperCase()+", ";
+        for(int i = 0;i<tenTmp.length - 1;i++) tenMoi+=Character.toUpperCase(tenTmp[i].charAt(0)) + tenTmp[i].substring(1).toLowerCase() + " ";
+        customer.setName(tenMoi.trim());
+        //Chuẩn hoá ngày sinh
+        String []nsTmp = customer.getDayOfBirth().split("-");
+        String nsMoi = nsTmp[1] + "/" + nsTmp[0] + "/" + nsTmp[2];
+        customer.setDayOfBirth(nsMoi);
+        //Tạo username
+        String userMoi = "";
+        for(int i = 0;i<tenTmp.length - 1;i++) userMoi+=Character.toLowerCase(tenTmp[i].charAt(0));
+        userMoi+=tenTmp[tenTmp.length - 1].toLowerCase();
+        customer.setUserName(userMoi);
+        // d. Gửi lại đối tượng đã được sửa đổi
+        System.out.println(customer);
+        out.writeObject(customer);
+        out.flush();
+    } 
+}
+
+19. khoang cach nho nhat (hai gia tri lo nhat tao nen khoang cach do)
+import java.io.*;
+import java.net.*;
+import java.util.*;
+public class KhoangCachNhoNhat{
+    public static void main(String[] args) throws IOException{
+        Socket socket = new Socket("203.162.10.109", 2206);
+        InputStream in = socket.getInputStream();
+        OutputStream out = socket.getOutputStream();
+        String code = "B21DCCN624;TbzkNfL3";
+        out.write(code.getBytes());
+        out.flush();
+        byte[] buffer = new byte[1024];
+        int bytesRead = in.read(buffer);
+        String s = new String(buffer, 0, bytesRead);
+        ArrayList<Integer>a = new ArrayList<>();
+        String []a1 = s.trim().split(",");
+        for(String x: a1) a.add(Integer.parseInt(x));
+        Collections.sort(a);
+        int ans = 1000; 
+        int lon = 0, be = 0;
+        for(int i = a.size() - 1;i>=1;i--){
+            if(a.get(i) - a.get(i - 1) < ans){
+                ans = a.get(i) - a.get(i - 1);
+                lon = a.get(i); be = a.get(i - 1);
+            }
+        }
+        String q = "";
+        q = String.valueOf(ans) + "," + String.valueOf(be) + "," + String.valueOf(lon);
+        System.out.println(q);
+        out.write(q.getBytes());
+        out.flush();
+        in.close();
+        out.close();
+        socket.close();
+    }
+}
+
+20. loc ky tu, loc ki tu
+import java.io.*;
+import java.net.*;
+import java.util.*;
+public class LocKyTu {
+    public static void main(String[] args) throws Exception{
+        //Conn
+        Socket socket = new Socket("203.162.10.109", 2208);
+        BufferedReader br = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+        BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream()));
+        //Gửi
+        String code = "B21DCCN319;TuTa8p7";
+        bw.write(code); bw.newLine(); bw.flush();
+        //Nhận
+        String s = br.readLine();
+        System.out.println(s);
+        //Xử lý
+        int []cnt = new int[10005];
+        for(char x: s.toCharArray()){ 
+            if(Character.isAlphabetic(x)) cnt[x]++;
+        }
+        String ans = "";
+        for(char x: s.toCharArray()){ 
+            if(cnt[x] > 0){
+                ans+=x;
+                cnt[x] = 0;
+            }
+        }
+        System.out.println(ans);
+        //Gửi
+        bw.write(ans); bw.newLine(); bw.flush();
+    }
+}
+
+21. ma hoa Caesar, dich lui k 
+import java.io.*;
+import java.net.*;
+import java.util.*;
+public class MaHoaCaesar {
+    public static void main(String[] args) throws Exception{
+        Socket socket = new Socket("203.162.10.109", 2207);
+        DataInputStream in = new DataInputStream(socket.getInputStream());
+        DataOutputStream out = new DataOutputStream(socket.getOutputStream());
+        String code = "B22DCCN146;doW5fnkq";
+        out.writeUTF(code);
+        out.flush();
+        String s = in.readUTF(); int k = in.readInt();
+        System.out.println(s + " " + k);
+        String ans = "";
+        for(char x: s.toCharArray()){
+            if (Character.isLetter(x)) {
+                char base = Character.isUpperCase(x) ? 'A' : 'a';
+                x = (char) (((x - base - k + 26) % 26) + base);
+            }
+            ans+=x;
+        }
+        System.out.println(ans);
+        out.writeUTF(ans);
+        out.flush();
+    }
+}
+
+22. phep toan co ban, ucln, bcnn, uoc chung lon nhat, boi chung nho nhat
+import java.io.*;
+import java.net.*;
+import java.util.*;
+public class PhepToanCoBan {
+    public static int UCLN(int a, int b){
+        while(b!=0){
+            int tmp = a%b;
+            a = b;
+            b = tmp;
+        }
+        return a;
+    }
+    public static void main(String[] args) throws IOException{
+        Socket socket = new Socket("203.162.10.109", 2207);
+        DataInputStream in = new DataInputStream(socket.getInputStream());
+        DataOutputStream out = new DataOutputStream(socket.getOutputStream());
+        String code = "B21DCCN222;nkBwM6AE";
+        out.writeUTF(code);
+        out.flush();
+        int a = in.readInt(), b = in.readInt();
+        int tong = a + b, tich = a * b, ucln = UCLN(a, b), bcnn = a * b/UCLN(a, b);
+        out.writeInt(ucln); out.writeInt(bcnn); out.writeInt(tong); out.writeInt(tich);
+        in.close();
+        out.close();
+        socket.close();
+    }
+}
+
+23. phuong sai
+import java.io.*;
+import java.net.*;
+public class PhuongSai{
+    public static void main(String[] args) throws IOException{
+        Socket socket = new Socket("203.162.10.109", 2207);
+        DataInputStream in = new DataInputStream(socket.getInputStream());
+        DataOutputStream out = new DataOutputStream(socket.getOutputStream());
+        String code = "B21DCCN624;1pKJUCce";
+        out.writeUTF(code);
+        out.flush();
+        int n = in.readInt();
+        int []a = new int[n];
+        for(int i = 0;i<n;i++) a[i] = in.readInt();
+        int tong = 0;
+        for(int i = 0;i<n;i++) tong+=a[i];
+        float tbc = (float)tong/n;
+        float tmp = 0;
+        for(int i = 0;i<n;i++) tmp+=(float)(a[i] - tbc) * (a[i] - tbc);
+        float pSai = tmp/n;
+        out.writeInt(tong); out.flush();
+        out.writeFloat(tbc); out.flush();
+        out.writeFloat(pSai); out.flush();
+        in.close();
+        out.close();
+        socket.close();
+    }
+}
+
+24. san pham
+import java.io.*;
+import java.net.*;
+import TCP.Laptop;
+public class SanPham {
+    public static void main(String[] args) throws IOException, ClassNotFoundException{
+        Socket socket = new Socket("203.162.10.109", 2209);
+        ObjectOutputStream out = new ObjectOutputStream(socket.getOutputStream());
+        ObjectInputStream in = new ObjectInputStream(socket.getInputStream());
+        //a.
+        String code = "B21DCCN319;W7S23nSu";
+        out.writeObject(code);
+        out.flush();
+        //b.
+        Laptop product = (Laptop) in.readObject();
+        System.out.println("San pham ban dau: " + product);
+        //c.
+        String name = product.getName();
+        String[] words = name.trim().split("\\s+");
+        if (words.length > 1) {
+            String temp = words[0];
+            words[0] = words[words.length - 1];
+            words[words.length - 1] = temp;
+        }
+        String tmpx = "";
+        for(String x: words) tmpx+=x + " ";
+        product.setName(tmpx.trim());
+        // Đảo ngược số lượng
+        String tmp = product.getQuantity()+"";
+        String tmp1 = "";
+        for(int i = tmp.length() - 1;i>=0;i--) tmp1+=String.valueOf(tmp.charAt(i));
+        product.setQuantity(Integer.parseInt(tmp1));
+        //d.
+        System.out.println("San pham luc sau: " + product);
+        out.writeObject(product);
+        out.flush();
+        in.close(); out.close(); socket.close();
+        //Phải có dòng cuối đóng hết đấy nhé, tránh ngoại lệ
+    }
+}
+
+25. sap xep chan le
+import java.io.*;
+import java.net.*;
+import java.util.*;
+public class SapXepChanLe {
+    public static void main(String[] args) throws IOException {
+        Socket socket = new Socket("203.162.10.109", 2206);
+        InputStream in = socket.getInputStream();
+        OutputStream out = socket.getOutputStream();
+        String code = "B21DCCN222;rMdCliDV";
+        out.write(code.getBytes());
+        out.flush();
+        byte[] buffer = new byte[1024];
+        int bytesRead = in.read(buffer);
+        String s = new String(buffer, 0, bytesRead).trim();
+        System.out.println("b. Received from server: " + s);
+        String[] a = s.split(",");
+        ArrayList<Integer> chan = new ArrayList<>(), le = new ArrayList<>();
+        for (String x : a) {
+            int x1 = Integer.parseInt(x.trim());  
+            if (x1 % 2 == 0) chan.add(x1);
+            else le.add(x1);
+        }
+        Collections.sort(chan);
+        Collections.sort(le);
+        StringBuilder ans = new StringBuilder("[");
+        for (int i = 0; i < chan.size(); i++) {
+            ans.append(chan.get(i));
+            if (i != chan.size() - 1) ans.append(", ");
+        }
+        ans.append("];[");
+        for (int i = 0; i < le.size(); i++) {
+            ans.append(le.get(i));
+            if (i != le.size() - 1) ans.append(", ");
+        }
+        ans.append("]");
+        System.out.println("d. Sending to server: " + ans.toString());
+        out.write(ans.toString().getBytes());
+        out.flush();
+        in.close();
+        out.close();
+        socket.close();
+    }
+}
+
+26. tach chuoi, sap xep chuoi (theo thu tu tu dien, phan biet hoa thuong)
+import java.io.*;
+import java.net.*;
+import java.util.*;
+public class SapXepChuoi {
+    public static void main(String[] args) throws IOException{
+        Socket socket = new Socket("203.162.10.109", 2208);
+        BufferedReader br = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+        BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream()));
+        String code = "B21DCCN624;CZMrJdmx";
+        bw.write(code);
+        bw.newLine();
+        bw.flush();
+        String s = br.readLine();
+        System.out.println(s);
+        String []a = s.trim().split("\\s+");
+        ArrayList<String>res = new ArrayList<>();
+        String q = "";
+        for(String x: a) res.add(x);
+        Collections.sort(res);
+        for(int i = 0;i<res.size() - 1;i++) q+=res.get(i) + " ";
+        q+=res.get(res.size() - 1);
+        bw.write(q);
+        System.out.println(q);
+        bw.newLine();
+        bw.flush();
+        br.close();
+        bw.close();
+        socket.close();
+    }
+}
+
+27. tach chuoi (tach thanh 2 chuoi, 1: ky tu & so, 2: ky tu dac biet)
+import java.io.*;
+import java.net.*;
+import java.util.*;
+public class TachChuoi {
+    public static void main(String[] args) throws IOException{
+        Socket socket = new Socket("203.162.10.109", 2208);
+        BufferedReader br = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+        BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream()));
+        String code = "B21DCCN718;uQWRjN4f";
+        bw.write(code);
+        bw.newLine();
+        bw.flush();
+        String s = br.readLine();
+        System.out.println(s);
+        String s1 = "", s2 = "";
+        for(char x: s.toCharArray()){
+            if(Character.isDigit(x)||Character.isAlphabetic(x)) s1+=String.valueOf(x);
+            else s2+=String.valueOf(x);
+        }
+        System.out.println(s1);
+        System.out.println(s2);
+        //gui s1
+        bw.write(s1);
+        bw.newLine();
+        bw.flush();
+        //gui s2
+        bw.write(s2);
+        bw.newLine();
+        bw.flush();
+        //đóng kết nối
+        bw.newLine();
+        bw.flush();
+        br.close();
+        bw.close();
+        socket.close();
+    }
+}
+
+28. tim tu dai nhat
+import java.io.*;
+import java.net.*;
+import java.util.*;
+public class TimTuDaiNhat {
+    public static void main(String[] args) throws IOException{
+        //
+        Socket socket = new Socket("203.162.10.109", 2208);
+        BufferedReader br = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+        BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream()));
+        //
+        String code = "B21DCCN008;oKOoB5Fc";
+        bw.write(code); bw.newLine(); bw.flush();
+        //
+        String s = br.readLine();
+        System.out.println(s);
+        String []a = s.trim().split("\\s+");
+        //
+        String ans = a[0];int res = a[0].length(); int pos = 1;
+        for(int i = 1;i<a.length;i++){
+            if(a[i].length() > res){
+                ans = a[i];
+                res = a[i].length();
+                pos = s.indexOf(ans);
+            }
+        }
+        System.out.println(ans);
+        System.out.println(pos);
+        bw.write(ans); bw.newLine(); bw.flush();
+        bw.write(pos + ""); bw.newLine(); bw.flush();
+    }
+}
+
+29. tung xuc xac
+import java.io.*;
+import java.net.*;
+import java.util.*;
+public class TungXucXac {
+    public static void main(String[] args) throws IOException{
+        Socket socket = new Socket("203.162.10.109", 2207);
+        DataInputStream in = new DataInputStream(socket.getInputStream());
+        DataOutputStream out = new DataOutputStream(socket.getOutputStream());
+        String code = "B21DCCN370;PpWEQ6F0";
+        out.writeUTF(code);
+        out.flush();
+        int n = in.readInt();
+        int []a = new int[n];
+        for(int i = 0;i<n;i++){
+            a[i] = in.readInt();
+            System.out.print(a[i] + " ");
+        }
+        System.out.println();
+        int []cnt = new int[15];
+        for(int x: a) cnt[x]++;
+        for(int i = 1;i<=6;i++){
+            out.writeFloat((float)cnt[i]/n);
+            System.out.print((float)cnt[i]/n + " ");
+        }
+        in.close();
+        out.close();
+        socket.close();
+    }
+}
+
+30. gia tri lon thu hai (cung vi tri xuat hien)
+import java.io.*;
+import java.net.*;
+import java.util.*;
+public class secMax {
+    public static void main(String[] args) throws IOException{
+        Socket socket = new Socket("203.162.10.109", 2206);
+        InputStream in = socket.getInputStream();
+        OutputStream out = socket.getOutputStream();
+        //
+        String ma = "B21DCCN370;4XNRzWzl";
+        out.write(ma.getBytes());
+        out.flush();
+        //
+        byte[] buffer = new byte[1024];
+        int bytesRead = in.read(buffer);
+        String s = new String(buffer, 0, bytesRead);
+        System.out.println(s);
+        //
+        String[] t = s.trim().split(",");
+        ArrayList<Integer>a = new ArrayList<>(), b = new ArrayList<>();
+        for(String x: t){
+            int x1 = Integer.parseInt(x);
+            a.add(x1); b.add(x1);
+        }
+        Collections.sort(a);
+        int secMax = a.get(a.size() - 2), pos = 0;
+        for(int i = 0;i<b.size();i++){
+            if(b.get(i)==secMax) pos = i;
+        }
+        String res = String.format("%d,%d", secMax, pos);
+        System.out.println(res);
+        out.write(res.getBytes());
+        out.flush();
+        in.close();
+        out.close();
+        socket.close();
+    }
+}
+
+THI THU TCP
+31. dao nguoc chuoi
+import java.io.*;
+import java.net.*;
+public class DaoNguocChuoi {
+    public static void main(String[] args) throws IOException{
+        Socket socket = new Socket("172.188.19.218", 1605);
+        DataInputStream in = new DataInputStream(socket.getInputStream());
+        DataOutputStream out = new DataOutputStream(socket.getOutputStream());
+        String ma = "B21DCCN768;BdxyEqh";
+        out.writeUTF(ma);
+        out.flush();
+        String s = in.readUTF();
+        String q = "";
+        for(int i = s.length() - 1;i>=0;i--) q+=s.charAt(i);
+        out.writeUTF(q);
+        out.flush();
+        in.close();
+        out.close();
+        socket.close();
+    }
+}
+
+32. loai bo Nguyen am
+import java.io.*;
+import java.net.*;
+public class LoaiBoNguyenAm {
+    public static void main(String[] args) throws IOException {
+        Socket socket = new Socket("172.188.19.218", 1606);
+        BufferedReader br = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+        BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream()));
+        String code = "B21DCCN319;x8c45mq";
+        bw.write(code);
+        bw.newLine();
+        bw.flush();
+        String q = "", s = br.readLine();
+        System.out.println(s);
+        for(char x: s.toCharArray()){
+            if(x!='u'&&x!='e'&&x!='o'&&x!='a'&&x!='i') q+=x;
+        }
+        System.out.println(q);
+        bw.write(q);
+        bw.newLine();
+        bw.flush();
+        br.close();
+        bw.close();
+        socket.close();
+    }
+}
+
+33. luy thua
+import java.io.*;
+import java.net.*;
+public class LuyThua {
+    public static void main(String[] args) throws IOException{
+        Socket socket = new Socket("172.188.19.218", 1604);
+        InputStream in = socket.getInputStream();
+        OutputStream out = socket.getOutputStream();
+        String code = "B21DCCN768;Yi0enkF";
+        out.write(code.getBytes());
+        out.flush();
+        byte[] buffer = new byte[1024];
+        int bytesRead = in.read(buffer);
+        String s = new String(buffer, 0, bytesRead);
+        System.out.println(s);
+        String[] a = s.trim().split("\\|");
+        int x = Integer.parseInt(a[0]), y = Integer.parseInt(a[1]);
+        int z = (int) Math.pow(x, y);
+        System.out.println(z);
+        String res = String.valueOf(z);
+        out.write(res.getBytes());
+        out.flush();
+        in.close();
+        out.close();
+        socket.close();
+    }
+}
+
+34. ten mien dung
+import java.io.*;
+import java.net.*;
+import java.util.*;
+public class TenMienDung {
+    public static void main(String[] args) throws IOException{
+        Socket socket = new Socket("172.188.19.218", 1606);
+        BufferedReader br = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+        BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream()));
+        String code = "B21DCCN174;m1NkVqY";
+        bw.write(code);
+        bw.newLine();
+        bw.flush();
+        String s = br.readLine();
+        System.out.println(s);
+        String []a = s.trim().split("\\, ");
+        ArrayList<String>res = new ArrayList<>();
+        String q = "";
+        for(String x: a){
+            if(x.endsWith(".edu")) res.add(x);
+        }
+        for(int i = 0;i<res.size() - 1;i++) q+=res.get(i) + ", ";
+        q+=res.get(res.size() - 1);
+        bw.write(q);
+        System.out.println(q);
+        bw.newLine();
+        bw.flush();
+        br.close();
+        bw.close();
+        socket.close();
+    }
+}
+
+35. tong cac so
+import java.io.*;
+import java.net.*;
+import java.util.*;
+public class TenMienDung {
+    public static void main(String[] args) throws IOException{
+        Socket socket = new Socket("172.188.19.218", 1606);
+        BufferedReader br = new BufferedReader(new InputStreamReader(socket.getInputStream()));
+        BufferedWriter bw = new BufferedWriter(new OutputStreamWriter(socket.getOutputStream()));
+        String code = "B21DCCN174;m1NkVqY";
+        bw.write(code);
+        bw.newLine();
+        bw.flush();
+        String s = br.readLine();
+        System.out.println(s);
+        String []a = s.trim().split("\\, ");
+        ArrayList<String>res = new ArrayList<>();
+        String q = "";
+        for(String x: a){
+            if(x.endsWith(".edu")) res.add(x);
+        }
+        for(int i = 0;i<res.size() - 1;i++) q+=res.get(i) + ", ";
+        q+=res.get(res.size() - 1);
+        bw.write(q);
+        System.out.println(q);
+        bw.newLine();
+        bw.flush();
+        br.close();
+        bw.close();
+        socket.close();
+    }
+}
+
+36. tong hieu tich
+import java.io.*;
+import java.net.*;
+public class TongHieuTich {
+    public static void main(String[] args) throws IOException{
+        Socket socket = new Socket("172.188.19.218", 1605);
+        DataInputStream in = new DataInputStream(socket.getInputStream());
+        DataOutputStream out = new DataOutputStream(socket.getOutputStream());
+        String code = "B21DCCN307;1T6hNnZ";
+        out.writeUTF(code);
+        out.flush();
+        int a = in.readInt(), b = in.readInt();
+        int tong = a + b, hieu = a - b, tich = a * b;
+        out.writeInt(tong);
+        out.writeInt(hieu);
+        out.writeInt(tich);
+        in.close();
+        out.close();
+        socket.close();
+    }
+}
+
+37. ucln va bcnn (uoc chung lon nhat va boi chung nho nhat)
+import java.io.*;
+import java.net.*;
+public class UCLNVaBCNN {
+    public static int UCLN(int a, int b){
+        while(b!=0){
+            int tmp = a%b;
+            a = b;
+            b = tmp;
+        }
+        return a;
+    }
+    public static void main(String[] args) throws IOException{
+        Socket socket = new Socket("172.188.19.218", 1605);
+        DataInputStream in = new DataInputStream(socket.getInputStream());
+        DataOutputStream out = new DataOutputStream(socket.getOutputStream());
+        String code = "B21DCCN799;JKT5DjN";
+        out.writeUTF(code);
+        out.flush();
+        int a = in.readInt(), b = in.readInt();
+        int ucln = UCLN(a, b);
+        int bcnn = a * b/ucln;
+        out.writeInt(ucln);
+        out.writeInt(bcnn);
+        out.flush();
+        in.close();
+        out.close();
+        socket.close();
+    }
+}
+
+II. UDP
+## object class: import java.io.Serializable;
+public class Customer implements Serializable{
+}
+1. liet ke so Nguyen to
+import java.net.*;
+public class LietKeSNT {
+    public static void main(String[] args) throws Exception{
+        DatagramSocket socket = new DatagramSocket();
+        InetAddress sA = InetAddress.getByName("203.162.10.109");
+        int sP = 2207;
+        //a.
+        String code = ";B17DCAT176;78CCQ6xD";
+        DatagramPacket dpGui = new DatagramPacket(code.getBytes(), code.length(), sA, sP);
+        socket.send(dpGui);
+        //b.
+        byte []buffer = new byte[1024];
+        DatagramPacket dpNhan = new DatagramPacket(buffer, buffer.length);
+        socket.receive(dpNhan);
+        //
+        String st = new String(dpNhan.getData());
+        System.out.println(st);
+        String []sTmp = st.trim().split(";");
+        String rI = sTmp[0]; String s1 = sTmp[1];int n = Integer.parseInt(s1.trim());
+        //
+        String ans = "";int cnt = 0;
+        for(int i = 2;i<=1000000;i++){
+            if(check(i)){
+                cnt++;
+                ans+=String.format("%d,", i);
+                if(cnt==n) break;
+            }
+        }
+        ans = ans.substring(0, ans.length() - 1);
+        ans = rI + ";" + ans;
+        System.out.println(ans);
+        //Gửi
+        DatagramPacket dpGui1 = new DatagramPacket(ans.getBytes(), ans.length(), sA, sP);
+        socket.send(dpGui1);
+    }
+    public static boolean check(int n){
+        for(int i = 2;i*i<=n;i++){
+            if(n%i==0) return false;
+        }
+        return true;
+    }
+}
+
+2. chuan hoa xau ky tu, chuan hoa xau ki tu
+import java.net.*;
+public class ChuanHoaXauKyTu {
+    public static void main(String[] args) throws Exception{
+        DatagramSocket socket = new DatagramSocket();
+        InetAddress sA = InetAddress.getByName("203.162.10.109");
+        int sP = 2208;
+        //a.
+        String code = ";B21DCCN001;NRVwBVvx";
+        DatagramPacket dpGui = new DatagramPacket(code.getBytes(), code.length(), sA, sP);
+        socket.send(dpGui);
+        //b.
+        byte []buffer = new byte[1024];
+        DatagramPacket dpNhan = new DatagramPacket(buffer, buffer.length);
+        socket.receive(dpNhan);
+        //
+        String s1 = new String(dpNhan.getData());
+        System.out.println(s1);
+        String []sTmp = s1.trim().split(";");
+        String rI = sTmp[0]; String s = sTmp[1];
+        //Chuẩn hoá
+        String []tmpS = s.trim().split("\\s+");
+        s = "";
+        for(String x: tmpS) s+=Character.toUpperCase(x.charAt(0)) + x.substring(1).toLowerCase() + " ";
+        String res = rI + ";" + s;
+        System.out.println(res);
+        //Gửi
+        DatagramPacket dpGui1 = new DatagramPacket(res.getBytes(), res.length(), sA, sP);
+        socket.send(dpGui1);
+    }
+}
+
+3. dem so lan xuat hien
+import java.net.*;
+public class DemSoLanXH {
+    public static void main(String[] args) throws Exception{
+        DatagramSocket socket = new DatagramSocket();
+        InetAddress sA = InetAddress.getByName("203.162.10.109");
+        int sP = 2208;
+        //a.
+        String code = ";B21DCCN001;pWk1YfFe";
+        DatagramPacket dpGui = new DatagramPacket(code.getBytes(), code.length(), sA, sP);
+        socket.send(dpGui);
+        //b.
+        byte []buffer = new byte[1024];
+        DatagramPacket dpNhan = new DatagramPacket(buffer, buffer.length);
+        socket.receive(dpNhan);
+        //
+        String s1 = new String(dpNhan.getData());
+        System.out.println(s1);
+        String []sTmp = s1.trim().split(";");
+        String rI = sTmp[0]; String s = sTmp[1];
+        //Đếm
+        String res = ""; int []cnt = new int[10005];
+        for(char x: s.toCharArray()) cnt[x]++;
+        for(char x: s.toCharArray()){
+            if(cnt[x]>0){
+                res+=String.format("%d%c", cnt[x], x);
+                cnt[x] = 0;
+            }
+        }
+        res = rI + ";" + res;
+        System.out.println(res);
+        //Gửi
+        DatagramPacket dpGui1 = new DatagramPacket(res.getBytes(), res.length(), sA, sP);
+        socket.send(dpGui1);
+    }
+}
+
+4. tim so con thieu
+import java.net.*;
+public class TimSoConThieu {
+    public static void main(String[] args) throws Exception{
+        DatagramSocket socket = new DatagramSocket();
+        InetAddress sA = InetAddress.getByName("203.162.10.109");
+        int sP = 2207;
+        //a.
+        String code = ";B21DCCN001;XdHHmyiv";
+        DatagramPacket dpGui = new DatagramPacket(code.getBytes(), code.length(), sA, sP);
+        socket.send(dpGui);
+        //b.
+        byte []buffer = new byte[1024];
+        DatagramPacket dpNhan = new DatagramPacket(buffer, buffer.length);
+        socket.receive(dpNhan);
+        //
+        String s = new String(dpNhan.getData());
+        System.out.println(s);
+        String []sTmp = s.trim().split(";");
+        String rI = sTmp[0]; int n = Integer.parseInt(sTmp[1]);
+        String num = sTmp[2];
+        //Xử lý mảng - Đếm
+        int []cnt = new int[1000005];
+        String []tmp = num.trim().split(",");
+        for(int i = 0;i<tmp.length;i++) cnt[Integer.parseInt(tmp[i])]++;
+        //Thiếu
+        String res = rI + ";";
+        for(int i = 1;i<=n;i++){
+            if(cnt[i]==0) res+=String.format("%d,", i);
+        }
+        res = res.substring(0, res.length() - 1);
+        System.out.println(res);
+        //Gửi
+        DatagramPacket dpGui1 = new DatagramPacket(res.getBytes(), res.length(), sA, sP);
+        socket.send(dpGui1);
+    }
+}
+
+5. tong cac chu so
+import java.net.*;
+public class TongCacChuSo {
+    public static void main(String[] args) throws Exception{
+        DatagramSocket socket = new DatagramSocket();
+        InetAddress sA = InetAddress.getByName("203.162.10.109");
+        int sP = 2207;
+        //a.
+        String code = ";B21DCCN001;0Iend7Pp";
+        DatagramPacket dpGui = new DatagramPacket(code.getBytes(), code.length(), sA, sP);
+        socket.send(dpGui);
+        //b.
+        byte []buffer = new byte[1024];
+        DatagramPacket dpNhan = new DatagramPacket(buffer, buffer.length);
+        socket.receive(dpNhan);
+        //
+        String s1 = new String(dpNhan.getData());
+        System.out.println(s1);
+        String []sTmp = s1.trim().split(";");
+        String rI = sTmp[0]; String s = sTmp[1];
+        //Đếm
+        int tong = 0;
+        for(char x: s.toCharArray()) tong+=(x - '0');
+        String res = String.format("%s;%d", rI, tong);
+        //Gửi
+        DatagramPacket dpGui1 = new DatagramPacket(res.getBytes(), res.length(), sA, sP);
+        socket.send(dpGui1);
+    }
+}
+
+6. loc ky tu, loc ki tu
+import java.net.*;
+public class LocKyTu {
+    public static void main(String[] args) throws Exception{
+        DatagramSocket socket = new DatagramSocket();
+        InetAddress sA = InetAddress.getByName("203.162.10.109");
+        int sP = 2208;
+        //a.
+        String code = ";B21DCCN002;EbTMtFBH";
+        DatagramPacket dpGui = new DatagramPacket(code.getBytes(), code.length(), sA, sP);
+        socket.send(dpGui);
+        //b.
+        byte []buffer = new byte[1024];
+        DatagramPacket dpNhan = new DatagramPacket(buffer, buffer.length);
+        socket.receive(dpNhan);
+        //
+        String s1 = new String(dpNhan.getData());
+        System.out.println(s1);
+        String []sTmp = s1.trim().split(";");
+        String rI = sTmp[0]; String s = sTmp[1];
+        //Đếm
+        int []cnt = new int[10005];
+        for(char x: s.toCharArray()){ 
+            if(Character.isAlphabetic(x)) cnt[x]++;
+        }
+        String res = "";
+        for(char x: s.toCharArray()){ 
+            if(cnt[x] > 0){
+                res+=x;
+                cnt[x] = 0;
+            }
+        }
+        res = rI + ";" + res;
+        System.out.println(res);
+        //Gửi
+        DatagramPacket dpGui1 = new DatagramPacket(res.getBytes(), res.length(), sA, sP);
+        socket.send(dpGui1);
+    }
+}
+
+7. ma hoa caesar
+import java.net.*;
+public class MaHoaCaesar {
+    public static void main(String[] args) throws Exception{
+        DatagramSocket socket = new DatagramSocket();
+        InetAddress sA = InetAddress.getByName("203.162.10.109");
+        int sP = 2207;
+        //a.
+        String code = ";B21DCCN003;vNIIU53V";
+        DatagramPacket dpGui = new DatagramPacket(code.getBytes(), code.length(), sA, sP);
+        socket.send(dpGui);
+        //b.
+        byte []buffer = new byte[1024];
+        DatagramPacket dpNhan = new DatagramPacket(buffer, buffer.length);
+        socket.receive(dpNhan);
+        //
+        String s1 = new String(dpNhan.getData());
+        System.out.println(s1);
+        String []sTmp = s1.trim().split(";");
+        String rI = sTmp[0]; String s = sTmp[1]; int doDich = Integer.parseInt(sTmp[2].trim());
+        //
+        String ans = "";
+        for(char x: s.toCharArray()){
+            char base = Character.isUpperCase(x) ? 'A' : 'a';
+            x = (char) ((x - base + doDich) % 26 + base);
+            ans+=x;
+        }
+        ans = rI + ";" + ans;
+        System.out.println(ans);
+        //Gửi
+        DatagramPacket dpGui1 = new DatagramPacket(ans.getBytes(), ans.length(), sA, sP);
+        socket.send(dpGui1);
+    }
+}
+
+8. xuat hien lon nhat, xuat hien nhieu nhat
+import java.net.*;
+public class XHMax {
+    public static void main(String[] args) throws Exception{
+        DatagramSocket socket = new DatagramSocket();
+        InetAddress sA = InetAddress.getByName("203.162.10.109");
+        int sP = 2208;
+        //a.
+        String code = ";B21DCCN003;KFPR3GWV";
+        DatagramPacket dpGui = new DatagramPacket(code.getBytes(), code.length(), sA, sP);
+        socket.send(dpGui);
+        //b.
+        byte []buffer = new byte[1024];
+        DatagramPacket dpNhan = new DatagramPacket(buffer, buffer.length);
+        socket.receive(dpNhan);
+        //
+        String s1 = new String(dpNhan.getData());
+        System.out.println(s1);
+        String []sTmp = s1.trim().split(";");
+        String rI = sTmp[0]; String s = sTmp[1]; 
+        //Đếm
+        String ans = "";
+        int []cnt = new int[1000];
+        for(char x: s.toCharArray()) cnt[x]++;
+        //Tìm max
+        int Max = -1; char chr = ' ';
+        for(char x: s.toCharArray()){
+            if(cnt[x] > Max){
+                Max = cnt[x];
+                chr = x;
+            }
+        }
+        ans = rI + ";" + chr + ":";
+        //Lôi các vị trí có sẵn ra
+        for(int i = 0;i<s.length();i++){
+            if(s.charAt(i)==chr) ans+=String.format("%d,", i + 1);
+        }
+        System.out.println(ans);
+        //Gửi
+        DatagramPacket dpGui1 = new DatagramPacket(ans.getBytes(), ans.length(), sA, sP);
+        socket.send(dpGui1);
+    }
+}
+
+9. sap xep tu dien nguoc 
+import java.io.*;
+import java.math.BigInteger;
+import java.net.*;
+import java.util.*;
+public class SapXepTuDienNguoc {
+    public static void main(String[] args) throws Exception{
+        DatagramSocket socket = new DatagramSocket();
+        InetAddress sA = InetAddress.getByName("203.162.10.109");
+        int sP = 2208;
+        //a. Gửi MSV, mã đề
+        String code = ";B21DCCN005;9UfU4Vky";
+        DatagramPacket dpGui = new DatagramPacket(code.getBytes(), code.length(), sA, sP);
+        socket.send(dpGui);
+        // b. Nhận dữ liệu từ server
+        byte[] buffer = new byte[1024];
+        DatagramPacket dpNhan = new DatagramPacket(buffer, buffer.length);
+        socket.receive(dpNhan);
+        String tmp = new String(dpNhan.getData()).trim();
+        System.out.println(tmp);
+        // c. Xử lý chuỗi và gửi lại kết quả
+        tmp = tmp.replace(';', ' ');
+        String[] tmp1 = tmp.trim().split("\\s+");
+        String rqID = tmp1[0];
+        ArrayList<String> a = new ArrayList <>();
+        for(int i = 1; i < tmp1.length; i++) a.add(tmp1[i]);
+        Collections.sort(a, new Comparator<String>() {
+            @Override
+            public int compare(String s1, String s2) {
+                return s2.toLowerCase().compareTo(s1.toLowerCase());
+            }
+        });
+        String res = rqID + ";";
+        for(String x: a) res += x + ",";
+        res = res.substring(0, res.length() - 1);
+        System.out.println(res);
+        //d. Gửi lên server
+        DatagramPacket dpGui1 = new DatagramPacket(res.getBytes(), res.length(), sA, sP);
+        socket.send(dpGui1);
+        socket.close();
+    }
+}
+//Phải đưa về cùng một kiểu rồi mới sắp xếp được
+
+10. tong so nguyen lon
+import java.io.*;
+import java.math.BigInteger;
+import java.net.*;
+import java.util.*;
+public class TongSoNguyenLon {
+    public static void main(String[] args) throws Exception{
+        DatagramSocket socket = new DatagramSocket();
+        InetAddress sA = InetAddress.getByName("203.162.10.109");
+        int sP = 2207;
+        //a. Gửi MSV, mã đề
+        String code = ";B21DCCN005;2sIjAYaU";
+        DatagramPacket dpGui = new DatagramPacket(code.getBytes(), code.length(), sA, sP);
+        socket.send(dpGui);
+        // b. Nhận dữ liệu từ server
+        byte[] buffer = new byte[1024];
+        DatagramPacket dpNhan = new DatagramPacket(buffer, buffer.length);
+        socket.receive(dpNhan);
+        String tmp = new String(dpNhan.getData()).trim();
+        System.out.println(tmp);
+        // c. Xử lý chuỗi và gửi lại kết quả
+        tmp = tmp.replace(';', ' ');
+        String[] tmp1 = tmp.trim().split("\\s+");
+        String rqID = tmp1[0];
+        BigInteger a = new BigInteger(tmp1[1]), b = new BigInteger(tmp1[2]);
+        BigInteger tong = a.add(b), hieu = a.subtract(b);
+        String res = String.format("%s;%s,%s", rqID, tong.toString(), hieu.toString());
+        System.out.println(res);
+        //d. Gửi lên server
+        DatagramPacket dpGui1 = new DatagramPacket(res.getBytes(), res.length(), sA, sP);
+        socket.send(dpGui1);
+        socket.close();
+    }
+}
+
+11. hieu hai tap tu
+import java.net.*;
+public class HieuHaiTapTu {
+    public static void main(String[] args) throws Exception{
+        DatagramSocket socket = new DatagramSocket();
+        InetAddress sA = InetAddress.getByName("203.162.10.109");
+        int sP = 2208;
+        //a.
+        String code = ";B21DCCN020;JQCO3izC";
+        DatagramPacket dpGui = new DatagramPacket(code.getBytes(), code.length(), sA, sP);
+        socket.send(dpGui);
+        //b.
+        byte []buffer = new byte[1024];
+        DatagramPacket dpNhan = new DatagramPacket(buffer, buffer.length);
+        socket.receive(dpNhan);
+        //
+        String st = new String(dpNhan.getData());
+        System.out.println(st);
+        String []sTmp = st.trim().split(";");
+        String rI = sTmp[0]; String s1 = sTmp[1], s2 = sTmp[2];
+        //
+        String ans = "";
+        int []cnt = new int[10005]; 
+        for(char x: s2.toCharArray()) cnt[x]++;
+        for(char x: s1.toCharArray()){
+            if(cnt[x]==0) ans+=x;
+        }
+        System.out.println(ans);
+        //Gửi
+        DatagramPacket dpGui1 = new DatagramPacket(ans.getBytes(), ans.length(), sA, sP);
+        socket.send(dpGui1);
+    }
+}
+
+12. cua so truot (voi kich thuoc k tren mang so nguyen)
+import java.io.*;
+import java.net.*;
+import java.util.*;
+public class DaySoCollazt{
+    public static void main(String[] args) throws IOException{
+        DatagramSocket socket = new DatagramSocket();
+        InetAddress sA = InetAddress.getByName("203.162.10.109");
+        int sP = 2207;
+        //a.
+        String code = ";B22DCCN007;iv00Hrq6";
+        DatagramPacket dpGui = new DatagramPacket(code.getBytes(), code.length(), sA, sP);
+        socket.send(dpGui);
+        //b.
+        byte []buffer = new byte[1024];
+        DatagramPacket dpNhan = new DatagramPacket(buffer, buffer.length);
+        socket.receive(dpNhan);
+        //In chuỗi đề cho
+        String st = new String(dpNhan.getData());
+        System.out.println(st);
+        st = st.replace(",", " "); st = st.replace(";", " ");
+        System.out.println(st);
+        //Tách dữ liệu
+        String []tmp = st.trim().split("\\s+");
+        String rqID = tmp[0]; int n = Integer.parseInt(tmp[1]), k = Integer.parseInt(tmp[2]);
+        //Cho các số còn lại vào mảng
+        ArrayList<Integer>a = new ArrayList<>();
+        for(int i = 3; i < tmp.length; i++) a.add(Integer.parseInt(tmp[i]));
+        //Tạo String kết quả
+        String ans = rqID + ";";
+        //en - st + 1 = k -> st = en + 1 - k. en_max = n - 1 -> st_max = n - 1 + 1 - k = n - k
+        for(int i = 0; i <=  n - k; i++){
+            int Max = a.get(i);//Max mỗi đoạn con
+            for(int j = i + 1; j <= i + k - 1; j++){ //en = st + k - 1
+                if(a.get(j) > Max) Max = a.get(j);
+            }
+            ans += String.format("%d,", Max);
+        }
+        ans = ans.substring(0, ans.length() - 1);
+        System.out.println(ans);
+        //Gửi
+        DatagramPacket dpGui1 = new DatagramPacket(ans.getBytes(), ans.length(), sA, sP);
+        socket.send(dpGui1);
+    }
+}
+
+13. sap xep theo vi tri goc, xu ly chuoi xao tron va gui ve chuoi sau khi sap xep
+import java.io.*;
+import java.net.*;
+import java.util.*;
+public class SXTheoVTGoc{
+    public static void main(String[] args) throws IOException{
+        DatagramSocket socket = new DatagramSocket();
+        InetAddress sA = InetAddress.getByName("203.162.10.109");
+        int sP = 2207;
+        //a.
+        String code = ";B22DCCN015;aKZwZxWk";
+        DatagramPacket dpGui = new DatagramPacket(code.getBytes(), code.length(), sA, sP);
+        socket.send(dpGui);
+        //b.
+        byte []buffer = new byte[1024];
+        DatagramPacket dpNhan = new DatagramPacket(buffer, buffer.length);
+        socket.receive(dpNhan);
+        //In chuỗi đề cho
+        String st = new String(dpNhan.getData());
+        System.out.println(st);
+        st = st.replace(",", " "); st = st.replace(";", " ");
+        //Tách dữ liệu
+        String []tmp = st.trim().split("\\s+");
+        String rqID = tmp[0]; 
+        //Cho các xâu còn lại vào mảng
+        TreeMap<Integer, String> mp = new TreeMap<>();
+        for(int i = 1; i < tmp.length; i++){
+            String []tmp_i = tmp[i].split(":");
+            mp.put(Integer.parseInt(tmp_i[1]), tmp_i[0]);
+        }
+        //Tạo kết quả
+        String ans = rqID + ";";
+        int ok = 0;//ok = 1: Là xâu đầu
+        for(String x: mp.values()){
+            if(ok == 1) ans += ",";
+            ans += x; ok = 1;
+        }
+        //Gửi
+        DatagramPacket dpGui1 = new DatagramPacket(ans.getBytes(), ans.length(), sA, sP);
+        socket.send(dpGui1);
+    }
+}
+
+14. max min 1
+import java.io.*;
+import java.net.*;
+import java.util.*;
+public class MaxMin {
+    public static void main(String[] args) throws IOException {
+        DatagramSocket socket = new DatagramSocket();
+        InetAddress sA = InetAddress.getByName("203.162.10.109");
+        int sP = 2207;
+
+        // a. Gửi mã sinh viên và mã câu hỏi
+        String code = ";B21DCCN319;Bca0Dehp";
+        DatagramPacket dpGui = new DatagramPacket(code.getBytes(), code.length(), sA, sP);
+        socket.send(dpGui);
+
+        // b. Nhận dữ liệu từ server
+        byte[] buffer = new byte[1024];
+        DatagramPacket dpNhan = new DatagramPacket(buffer, buffer.length);
+        socket.receive(dpNhan);
+        String tmp = new String(dpNhan.getData()).trim();
+        System.out.println(tmp);
+
+        // c. Xử lý chuỗi và gửi lại kết quả
+        tmp = tmp.replace(';', ' ');
+        tmp = tmp.replace(',', ' ');
+        String[] tmp1 = tmp.trim().split("\\s+");
+        String rqID = tmp1[0];
+        ArrayList<Integer> a = new ArrayList<>();
+        for (int i = 1; i < tmp1.length; i++) a.add(Integer.parseInt(tmp1[i]));
+        Collections.sort(a);
+        int nho = a.get(0);
+        int lon = a.get(a.size() - 1);
+        String res = String.format("%s;%d,%d", rqID, lon, nho); // Sửa ở đây
+        System.out.println(res);
+        DatagramPacket dpGui1 = new DatagramPacket(res.getBytes(), res.length(), sA, sP);
+        socket.send(dpGui1);
+
+        // d. Đóng socket
+        socket.close();
+    }
+}
+
+15. max min 2
+import java.io.*;
+import java.net.*;
+import java.util.*;
+public class MaxMin2 {
+    public static void main(String[] args) throws IOException {
+        DatagramSocket socket = new DatagramSocket();
+        InetAddress sA = InetAddress.getByName("203.162.10.109");
+        int sP = 2207;
+
+        // a. Gửi mã sinh viên và mã câu hỏi
+        String code = ";B21DCCN319;Aisji6xy";
+        DatagramPacket dpGui = new DatagramPacket(code.getBytes(), code.length(), sA, sP);
+        socket.send(dpGui);
+
+        // b. Nhận dữ liệu từ server
+        byte[] buffer = new byte[1024];
+        DatagramPacket dpNhan = new DatagramPacket(buffer, buffer.length);
+        socket.receive(dpNhan);
+        String tmp = new String(dpNhan.getData()).trim();
+        System.out.println(tmp);
+
+        // c. Xử lý chuỗi và gửi lại kết quả
+        tmp = tmp.replace(';', ' ');
+        tmp = tmp.replace(',', ' ');
+        String[] tmp1 = tmp.trim().split("\\s+");
+        String rqID = tmp1[0];
+        ArrayList<Integer> a = new ArrayList<>();
+        for (int i = 1; i < tmp1.length; i++) a.add(Integer.parseInt(tmp1[i]));
+        Collections.sort(a);
+        int nho = a.get(1);
+        int lon = a.get(a.size() - 2);
+        String res = String.format("%s;%d,%d", rqID, lon, nho); 
+        System.out.println(res);
+        DatagramPacket dpGui1 = new DatagramPacket(res.getBytes(), res.length(), sA, sP);
+        socket.send(dpGui1);
+
+        // d. Đóng socket
+        socket.close();
+    }
+}
+
+16. viet hoa
+import java.io.*;
+import java.net.*;
+import java.util.*;
+public class VietHoa {
+    public static void main(String[] args) throws IOException{
+        DatagramSocket socket = new DatagramSocket();
+        InetAddress sA = InetAddress.getByName("203.162.10.109");
+        int sP = 2208;
+        //a.
+        String code = ";B21DCCN319;oC4JH4si";
+        DatagramPacket dpGui = new DatagramPacket(code.getBytes(), code.length(), sA, sP);
+        socket.send(dpGui);
+        //b.
+        byte []buffer = new byte[1024];
+        DatagramPacket dpNhan = new DatagramPacket(buffer, buffer.length);
+        socket.receive(dpNhan);
+        String s = new String(dpNhan.getData()).trim();
+        System.out.println(s);
+        //c.
+        s = s.replace(';', ' ');
+        String []s1 = s.split("\\s+");
+        String rqID = s1[0];
+        ArrayList<String>a = new ArrayList<>();
+        for(int i = 1;i<s1.length;i++) a.add(s1[i]);
+        String res = rqID + ";";
+        for(String x: a) res+=Character.toUpperCase(x.charAt(0)) + x.substring(1).toLowerCase() + " ";
+        System.out.println(res);
+        //
+        DatagramPacket dpGui1 = new DatagramPacket(res.getBytes(), res.length(), sA, sP);
+        socket.send(dpGui1);
+        socket.close();
+    }
+}
+
+17. khach hang
+import UDP.Customer;
+import java.io.*;
+import java.net.*;
+public class KhachHang {
+    public static void main(String[] args) throws IOException, ClassNotFoundException {
+        DatagramSocket socket = new DatagramSocket();
+        InetAddress sA = InetAddress.getByName("203.162.10.109");
+        int sP = 2209;
+        // a. Gửi mã sinh viên và mã câu hỏi
+        String code = ";B17DCAT176;OH7rzusB";
+        DatagramPacket dpGui = new DatagramPacket(code.getBytes(), code.length(), sA, sP);
+        socket.send(dpGui);
+
+        //b. Nhận cả gói tin (Như các bài khác) rồi chia đôi
+        byte[] buffer = new byte[2048];  
+        DatagramPacket dpNhan = new DatagramPacket(buffer, buffer.length);
+        socket.receive(dpNhan);
+
+        // Lấy phần requestId (08 byte đầu)
+        String reId = new String(dpNhan.getData(), 0, 8);
+        System.out.println("Request ID: " + reId);
+
+        // Lấy (byte còn lại)
+        ByteArrayInputStream bais = new ByteArrayInputStream(dpNhan.getData(), 8, dpNhan.getLength() - 8);
+        ObjectInputStream ois = new ObjectInputStream(bais);
+        Customer customer = (Customer) ois.readObject();
+        System.out.println(customer);
+
+        // c. Chỉnh sửa đối tượng theo yêu cầu
+        //Chuẩn hoá tên
+        String []tenTmp = customer.getName().split("\\s+");
+        String tenMoi = "";
+        tenMoi+=tenTmp[tenTmp.length - 1].toUpperCase()+", ";
+        for(int i = 0;i<tenTmp.length - 1;i++) tenMoi+=Character.toUpperCase(tenTmp[i].charAt(0)) + tenTmp[i].substring(1).toLowerCase() + " ";
+        customer.setName(tenMoi.trim());
+        //Chuẩn hoá ngày sinh
+        String []nsTmp = customer.getDayOfBirth().split("-");
+        String nsMoi = nsTmp[1] + "/" + nsTmp[0] + "/" + nsTmp[2];
+        customer.setDayOfBirth(nsMoi);
+        //Tạo username
+        String userMoi = "";
+        for(int i = 0;i<tenTmp.length - 1;i++) userMoi+=Character.toLowerCase(tenTmp[i].charAt(0));
+        userMoi+=tenTmp[tenTmp.length - 1].toLowerCase();
+        customer.setUserName(userMoi);
+        
+        // d. Gửi lại đối tượng Product đã sửa cùng requestId lên server
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        ObjectOutputStream oos = new ObjectOutputStream(baos);
+        oos.writeObject(customer);
+        oos.flush();
+
+        // Tạo mảng sendData mới
+        byte[] sendData = new byte[8 + baos.size()];                
+        System.arraycopy(reId.getBytes(), 0, sendData, 0, 8);
+        System.arraycopy(baos.toByteArray(), 0, sendData, 8, baos.size());
+        DatagramPacket dpGuiLai = new DatagramPacket(sendData, sendData.length, sA, sP);
+        socket.send(dpGuiLai);
+    }
+}
+
+18. quan ly sinh vien
+import UDP.Student;
+import java.io.*;
+import java.net.*;
+public class QLSinhVien {
+    public static void main(String[] args) throws IOException, ClassNotFoundException {
+        DatagramSocket socket = new DatagramSocket();
+        InetAddress sA = InetAddress.getByName("203.162.10.109");
+        int sP = 2209;
+        // a. Gửi mã sinh viên và mã câu hỏi
+        String code = ";B21DCCN001;QABGDFxd";
+        DatagramPacket dpGui = new DatagramPacket(code.getBytes(), code.length(), sA, sP);
+        socket.send(dpGui);
+
+        //b. Nhận cả gói tin (Như các bài khác) rồi chia đôi
+        byte[] buffer = new byte[2048];  
+        DatagramPacket dpNhan = new DatagramPacket(buffer, buffer.length);
+        socket.receive(dpNhan);
+
+        // Lấy phần requestId (08 byte đầu)
+        String reId = new String(dpNhan.getData(), 0, 8);
+        System.out.println("Request ID: " + reId);
+
+        // Lấy (byte còn lại)
+        ByteArrayInputStream bais = new ByteArrayInputStream(dpNhan.getData(), 8, dpNhan.getLength() - 8);
+        ObjectInputStream ois = new ObjectInputStream(bais);
+        Student student = (Student) ois.readObject();
+        System.out.println(student);
+
+        // c. Chỉnh sửa đối tượng theo yêu cầu
+        //Chuẩn hoá tên
+        String name = student.getName();
+        String[] words = name.trim().split("\\s+");
+        name = "";
+        for(String x: words) name+=Character.toUpperCase(x.charAt(0)) + x.substring(1).toLowerCase() + " ";
+        student.setName(name.trim());
+        //Tạo email
+        String email = words[words.length - 1].toLowerCase();
+        for(int i = 0;i<words.length - 1;i++) email+=Character.toLowerCase(words[i].charAt(0));
+        email+="@ptit.edu.vn";
+        student.setEmail(email);
+        System.out.println(student);
+        
+        // d. Gửi lại đối tượng Product đã sửa cùng requestId lên server
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        ObjectOutputStream oos = new ObjectOutputStream(baos);
+        oos.writeObject(student);
+        oos.flush();
+
+        // Tạo mảng sendData mới
+        byte[] sendData = new byte[8 + baos.size()];                
+        System.arraycopy(reId.getBytes(), 0, sendData, 0, 8);
+        System.arraycopy(baos.toByteArray(), 0, sendData, 8, baos.size());
+        DatagramPacket dpGuiLai = new DatagramPacket(sendData, sendData.length, sA, sP);
+        socket.send(dpGuiLai);
+    }
+}
+
+19. san pham
+import UDP.Product;
+import java.io.*;
+import java.net.*;
+public class SanPham {
+    public static void main(String[] args) throws IOException, ClassNotFoundException {
+        DatagramSocket socket = new DatagramSocket();
+        InetAddress sA = InetAddress.getByName("203.162.10.109");
+        int sP = 2209;
+        // a. Gửi mã sinh viên và mã câu hỏi
+        String code = ";B21DCCN001;OX8O73nD ";
+        DatagramPacket dpGui = new DatagramPacket(code.getBytes(), code.length(), sA, sP);
+        socket.send(dpGui);
+
+        //b. Nhận cả gói tin (Như các bài khác) rồi chia đôi
+        byte[] buffer = new byte[2048];  
+        DatagramPacket dpNhan = new DatagramPacket(buffer, buffer.length);
+        socket.receive(dpNhan);
+
+        // Lấy phần requestId (08 byte đầu)
+        String reId = new String(dpNhan.getData(), 0, 8);
+        System.out.println("Request ID: " + reId);
+
+        // Lấy phần Product (byte còn lại)
+        ByteArrayInputStream bais = new ByteArrayInputStream(dpNhan.getData(), 8, dpNhan.getLength() - 8);
+        ObjectInputStream ois = new ObjectInputStream(bais);
+        Product product = (Product) ois.readObject();
+        System.out.println("Nhận sản phẩm: " + product);
+
+        // c. Chỉnh sửa đối tượng Product theo yêu cầu
+        String name = product.getName();
+        String[] words = name.trim().split("\\s+");
+        if (words.length > 1) {
+            String temp = words[0];
+            words[0] = words[words.length - 1];
+            words[words.length - 1] = temp;
+        }
+        String tmpx = "";
+        for(String x: words) tmpx+=x + " ";
+        product.setName(tmpx.trim());
+
+        // Đảo ngược số lượng
+        String tmp = String.valueOf(product.getQuantity());
+        String tmp1 = "";
+        for(int i = tmp.length() - 1;i>=0;i--) tmp1+=String.valueOf(tmp.charAt(i));
+        product.setQuantity(Integer.parseInt(tmp1));
+        System.out.println("Sản phẩm sau khi chỉnh sửa: " + product);
+
+        // d. Gửi lại đối tượng Product đã sửa cùng requestId lên server
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        ObjectOutputStream oos = new ObjectOutputStream(baos);
+        oos.writeObject(product);
+        oos.flush();
+
+        // Tạo mảng sendData mới
+        byte[] sendData = new byte[8 + baos.size()];                
+        System.arraycopy(reId.getBytes(), 0, sendData, 0, 8);
+        System.arraycopy(baos.toByteArray(), 0, sendData, 8, baos.size());
+        DatagramPacket dpGuiLai = new DatagramPacket(sendData, sendData.length, sA, sP);
+        socket.send(dpGuiLai);
+    }
+}
+
+20. chuan hoa thong tin sach
+import UDP.Book;
+import java.io.*;
+import java.net.*;
+import java.util.*;
+public class ChuanHoaThongTinSach {
+    public static String chuanHoa1(String s){
+        return Character.toUpperCase(s.charAt(0)) + s.substring(1).toLowerCase();
+    }
+    public static String chuanhoaTitle(String s){
+        String []tmp = s.trim().split("\\s+");
+        String ans = "";
+        for(String x: tmp) ans += chuanHoa1(x) + " ";
+        ans = ans.substring(0, ans.length() - 1);
+        return ans;
+    }
+    public static String chuanhoaISBN(String s){
+        //Ví dụ: Input: 9783161484100. Ouput: 978-3-16-148410-0
+        return String.format("%s-%s-%s-%s-%s", s.substring(0, 3), s.substring(3, 4), s.substring(4, 6), s.substring(6, 12), s.substring(12));                
+    }
+    public static String chuanhoaAuthor(String s){
+        String []tmp = s.trim().split("\\s+");
+        String ans = tmp[0].toUpperCase() + ", ";
+        for(int i = 1;i < tmp.length; i++) ans += chuanHoa1(tmp[i]) + " ";
+        ans = ans.substring(0, ans.length() - 1);
+        return ans;
+    }
+    public static String chuanhoaNgay(String s){
+        s = s.replace("-", " ");
+        String[] part = s.split("\\s+");
+        return part[1] + "/" + part[0]; 
+    }
+    public static void main(String[] args) throws Exception{
+        DatagramSocket socket = new DatagramSocket();
+        InetAddress sA = InetAddress.getByName("203.162.10.109");
+        int sP = 2209;
+        // a. Gửi mã sinh viên và mã câu hỏi
+        String code = ";B21DCCN005;LFACr5Bi";
+        DatagramPacket dpGui = new DatagramPacket(code.getBytes(), code.length(), sA, sP);
+        socket.send(dpGui);
+        //b. Nhận cả gói tin (Như các bài khác) rồi chia đôi
+        byte[] buffer = new byte[2048];  
+        DatagramPacket dpNhan = new DatagramPacket(buffer, buffer.length);
+        socket.receive(dpNhan);
+        // Lấy phần requestId (08 byte đầu)
+        String reId = new String(dpNhan.getData(), 0, 8);
+        System.out.println("Request ID: " + reId);
+        // Lấy (byte còn lại)
+        ByteArrayInputStream bais = new ByteArrayInputStream(dpNhan.getData(), 8, dpNhan.getLength() - 8);
+        ObjectInputStream ois = new ObjectInputStream(bais);
+        Book book = (Book) ois.readObject();
+        System.out.println(book);
+        // c. Chỉnh sửa đối tượng theo yêu cầu
+        book.setTitle(chuanhoaTitle(book.getTitle()));
+        book.setAuthor(chuanhoaAuthor(book.getAuthor()));
+        book.setIsbn(chuanhoaISBN(book.getIsbn()));
+        book.setPublishDate(chuanhoaNgay(book.getPublishDate()));
+        System.out.println(book);
+        // d. Gửi lại đối tượng Product đã sửa cùng requestId lên server
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        ObjectOutputStream oos = new ObjectOutputStream(baos);
+        oos.writeObject(book);
+        oos.flush();
+        // Tạo mảng sendData mới
+        byte[] sendData = new byte[8 + baos.size()];                
+        System.arraycopy(reId.getBytes(), 0, sendData, 0, 8);
+        System.arraycopy(baos.toByteArray(), 0, sendData, 8, baos.size());
+        DatagramPacket dpGuiLai = new DatagramPacket(sendData, sendData.length, sA, sP);
+        socket.send(dpGuiLai);
+    }
+}
+
+21. quan ly thong tin nhan vien
+import UDP.Employee;
+import java.io.*;
+import java.net.*;
+import java.util.*;
+public class QuanLyTTNhanVien {
+    public static String chuanHoa1(String s){
+        return Character.toUpperCase(s.charAt(0)) + s.substring(1).toLowerCase();
+    }
+    public static String chuanHoaTen(String s){
+        String []tmp = s.trim().split("\\s+");
+        String ans = "";
+        for(String x: tmp) ans += chuanHoa1(x) + " ";
+        ans = ans.substring(0, ans.length() - 1);
+        return ans;
+    }
+    public static String chuanhoaNgay(String s){
+        s = s.replace("-", " ");
+        String[] part = s.split("\\s+");
+        return part[2] + "/" + part[1] + "/" + part[0]; 
+    }
+    //Đã chuẩn hoá ngày rồi thì muốn tăng phải lấy theo ngày đã chuẩn hoá
+    public static double tangLuong (String ngay, double luongCu){
+        ngay = ngay.replace("/", " ");
+        String[] part = ngay.split("\\s+");
+        int tong = 0;
+        for (char c : part[2].toCharArray()) tong += c - '0'; 
+        double luongMoi = luongCu * (1 + tong / 100.0);
+        return luongMoi;
+    }
+    public static void main(String[] args) throws Exception{
+        DatagramSocket socket = new DatagramSocket();
+        InetAddress sA = InetAddress.getByName("203.162.10.109");
+        int sP = 2209;
+        // a. Gửi mã sinh viên và mã câu hỏi
+        String code = ";B21DCCN005;ySsumsIE";
+        DatagramPacket dpGui = new DatagramPacket(code.getBytes(), code.length(), sA, sP);
+        socket.send(dpGui);
+        //b. Nhận cả gói tin (Như các bài khác) rồi chia đôi
+        byte[] buffer = new byte[2048];  
+        DatagramPacket dpNhan = new DatagramPacket(buffer, buffer.length);
+        socket.receive(dpNhan);
+        // Lấy phần requestId (08 byte đầu)
+        String reId = new String(dpNhan.getData(), 0, 8);
+        System.out.println("Request ID: " + reId);
+        // Lấy (byte còn lại)
+        ByteArrayInputStream bais = new ByteArrayInputStream(dpNhan.getData(), 8, dpNhan.getLength() - 8);
+        ObjectInputStream ois = new ObjectInputStream(bais);
+        Employee emp = (Employee) ois.readObject();
+        System.out.println(emp);
+        // c. Chỉnh sửa đối tượng theo yêu cầu
+        emp.setName(chuanHoaTen(emp.getName()));
+        emp.setHireDate(chuanhoaNgay(emp.getHireDate()));
+        emp.setSalary(tangLuong(emp.getHireDate(), emp.getSalary()));
+        System.out.println(emp);
+        // d. Gửi lại đối tượng Product đã sửa cùng requestId lên server
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+        ObjectOutputStream oos = new ObjectOutputStream(baos);
+        oos.writeObject(emp);
+        oos.flush();
+        // Tạo mảng sendData mới
+        byte[] sendData = new byte[8 + baos.size()];                
+        System.arraycopy(reId.getBytes(), 0, sendData, 0, 8);
+        System.arraycopy(baos.toByteArray(), 0, sendData, 8, baos.size());
+        DatagramPacket dpGuiLai = new DatagramPacket(sendData, sendData.length, sA, sP);
+        socket.send(dpGuiLai);
+    }
+}
+
+
+
+III. RMI
+### tao 1 file interface 
+package RMI;
+import java.io.Serializable;
+import java.rmi.Remote;
+import java.rmi.RemoteException;
+public interface ObjectService extends Remote {
+    public Serializable requestObject(String studentCode, String qAlias) throws RemoteException;
+    public void submitObject(String studentCode, String qAlias, Serializable object) throws RemoteException;
+}
+
+### file object:
+package RMI;
+import java.io.Serializable;
+public class Order implements Serializable {
+    private static final long serialVersionUID = 20241132L;
+    private String id, customerCode, orderDate, shippingType, orderCode;
+    public Order() {}
+    public Order(String id, String customerCode, String orderDate, String shippingType) {
+        this.id = id;
+        this.customerCode = customerCode;
+        this.orderDate = orderDate;
+        this.shippingType = shippingType;
+    }
+    public String getCustomerCode() {
+        return customerCode;
+    }
+    public String getShippingType() {
+        return shippingType;
+    }
+    public String getOrderDate() {
+        return orderDate;
+    }
+    public void setOrderCode(String orderCode) {
+        this.orderCode = orderCode;
+    }
+    @Override
+    public String toString() {
+        return "Order{" + "id=" + id + ", customerCode=" + customerCode + ", orderDate=" + orderDate + ", shippingType=" + shippingType + ", orderCode=" + orderCode + '}';
+    }
+}
+
+1. chuyen doi bat phan
+import java.rmi.*;
+import java.rmi.registry.*;
+import RMI.ByteService;
+public class ChuyenDoiBatPhan {
+    public static void main(String[] args) throws Exception {
+        // a. Nhận dữ liệu từ server
+        Registry rg = LocateRegistry.getRegistry("203.162.10.109", 1099);
+        ByteService sv = (ByteService) rg.lookup("RMIByteService");
+        byte[] a = sv.requestData("B21DCCN008", "HhPAxeDw");
+        for (byte x : a) System.out.print(x + " ");
+        System.out.println();
+        // b. Chuyển đổi mảng byte thành chuỗi bát phân
+        String res = "";
+        for (byte x : a) res+=String.format("%03o", x & 0xFF);
+        System.out.println(res);
+        byte[] ans = res.toString().getBytes();
+        sv.submitData("B21DCCN008", "HhPAxeDw", ans);
+    }
+}
+
+2. phep xor 1
+import RMI.CharacterService;
+import java.rmi.registry.LocateRegistry;
+import java.rmi.registry.Registry;
+public class PhepXOR1 {
+    public static void main(String[] args) throws Exception{
+        // a. 
+        Registry rg = LocateRegistry.getRegistry("203.162.10.109", 1099);
+        CharacterService sv = (CharacterService) rg.lookup("RMICharacterService");
+        String s = sv.requestCharacter("B21DCCN008", "Xidb0Thk");
+        System.out.println(s);
+        // b. Xử lý xâu
+        String []tmp = s.split(";");
+        String xorKey =tmp[0], inp = tmp[1], res = "";
+        for(int i = 0;i<inp.length();i++) res+=(char)(inp.charAt(i) ^ xorKey.charAt(i % xorKey.length()));
+        System.out.println(res);
+        // c. Gửi kết quả lại server
+        sv.submitCharacter("B21DCCN008", "Xidb0Thk", res);
+    }
+}
+
+3. Quan ly thu vien 1
+import java.rmi.*;
+import java.rmi.registry.*;
+import RMI.ObjectService;
+import RMI.Book;
+public class QuanLyThuVien1 {
+    public static void main(String[] args) throws Exception {
+        //a. Nhận sản phẩm từ server
+        Registry rg = LocateRegistry.getRegistry("203.162.10.109", 1099);
+        ObjectService sv = (ObjectService) rg.lookup("RMIObjectService");
+        Book book = (Book) sv.requestObject("B21DCCN008", "nCOdwcKJ");
+        System.out.println(book);
+        //Tạo mã
+        String code = "";
+        String[] tmp = book.getAuthor().split(" ");
+        code+=String.format("%c%c", Character.toUpperCase(tmp[0].charAt(0)), Character.toUpperCase(tmp[tmp.length - 1].charAt(0)));
+        code+=String.format("%02d%d%03d", book.getYearPublished()%100, 
+                book.getTitle().trim().length(), book.getPageCount());
+        book.setCode(code);
+        System.out.println(book);
+        // c. 
+        sv.submitObject("B21DCCN008", "nCOdwcKJ", book);
+    }
+}
+
+4. so lon thu k
+import java.rmi.*;
+import java.rmi.registry.*;
+import java.util.*;
+import RMI.DataService;
+public class SoLonThuK {
+    public static void main(String[] args) throws Exception {
+        //a. Nhận dữ liệu
+        Registry rg = LocateRegistry.getRegistry("203.162.10.109", 1099);
+        DataService sv = (DataService)rg.lookup("RMIDataService");
+        String s = (String) sv.requestData("B21DCCN008", "wzG6G9ji");
+        System.out.println(s);
+        //b. Xử lý dữ liệu
+        int x = s.indexOf(";");
+        String list = s.substring(0, x), k = s.substring(x + 1);
+        ArrayList<Integer>a = new ArrayList<>();
+        int k1 = Integer.parseInt(k.trim());
+        String []tmp = list.trim().split(",");
+        for(String x1: tmp) a.add(Integer.parseInt(x1.trim()));
+        Collections.sort(a);
+        int ans = a.get(a.size() - k1);
+        //c. Gửi dữ liệu
+        sv.submitData("B21DCCN008", "wzG6G9ji", ans);
+        System.out.println(ans);
+    }
+}
+
+5. dem so lan xuat hien 2
+import java.rmi.*;
+import java.rmi.registry.*;
+import java.util.*;
+import RMI.CharacterService;
+public class DemSoLanXH2 {
+    public static void main(String[] args) throws Exception {
+        // a. Nhận chuỗi từ server
+        Registry rg = LocateRegistry.getRegistry("203.162.10.109", 1099);
+        CharacterService sv = (CharacterService) rg.lookup("RMICharacterService");
+        String s = sv.requestCharacter("B21DCCN012", "ctRfIejL");
+        System.out.println(s);
+        int[] cnt = new int[256]; 
+        for (char x : s.toCharArray()) cnt[x]++;
+        String res = "";
+        boolean first = true;
+        for (char x : s.toCharArray()) {
+            if (cnt[x] > 0) {
+                if (!first) res+=", ";
+                res+=String.format("\"%c\": %d", x, cnt[x]); 
+                cnt[x] = 0; 
+                first = false;
+            }
+        }
+        res = "{" + res + "}";
+        System.out.println(res);
+        // c. Gửi kết quả lại server
+        sv.submitCharacter("B21DCCN012", "ctRfIejL", res);
+    }
+}
+
+6. doi tien 
+import java.rmi.*;
+import java.rmi.registry.*;
+import java.util.*;
+import RMI.DataService;
+public class DoiTien {
+    public static void main(String[] args) throws Exception {
+        // a. Nhận dữ liệu
+        Registry rg = LocateRegistry.getRegistry("203.162.10.109", 1099);
+        DataService sv = (DataService) rg.lookup("RMIDataService");
+        int n = (int) sv.requestData("B21DCCN012", "Iz06p8Zw"), res = 0;
+        System.out.println(n);
+        // b. Xử lý: Tìm số đồng tiền
+        String ans = "";
+        int[] a = {1, 2, 5, 10}; 
+        for (int i = 3; i >= 0; i--) {
+            int p = n / a[i]; 
+            if (p > 0) {
+                res += p; 
+                n -= p * a[i]; 
+                for (int j = 0; j < p; j++) ans+=a[i] + ",";
+            }
+        }
+        if (n > 0) ans = "-1";
+        else {
+            ans = ans.substring(0, ans.length() - 1);
+            ans= String.format("%d; ", res) + ans;
+        }
+        System.out.println(ans);
+        // c. Gửi kết quả
+        sv.submitData("B21DCCN012", "Iz06p8Zw", ans);
+    }
+}
+
+7. phep xor 2
+import java.rmi.*;
+import java.rmi.registry.*;
+import java.util.*;
+import RMI.ByteService;
+public class PhepXOR2 {
+    public static void main(String[] args) throws Exception {
+        // a. Nhận dữ liệu từ server
+        Registry rg = LocateRegistry.getRegistry("203.162.10.109", 1099);
+        ByteService sv = (ByteService) rg.lookup("RMIByteService");
+        byte[] a = sv.requestData("B21DCCN012", "4BraNTI5");
+        for(byte x: a) System.out.print(x + " ");
+        System.out.println();
+        //b. Mã hoá
+        String tmp = "PTIT";
+        byte[] tmpB = tmp.getBytes(); // Chuyển khóa thành mảng byte
+        byte[] maHoa = new byte[a.length];
+        for(int i = 0;i<a.length;i++) maHoa[i] = (byte) (a[i] ^ tmpB[i % tmpB.length]);
+        for(byte x: maHoa) System.out.print(x + " ");
+        //c. Gửi
+        sv.submitData("B21DCCN012", "4BraNTI5", maHoa);
+    }
+}
+
+8. quan ly thu vien 2
+import java.rmi.*;
+import java.rmi.registry.*;
+import RMI.ObjectService;
+import RMI.BookX;
+public class QuanLyThuVien2 {
+    public static void main(String[] args) throws Exception {
+        //a. Nhận sản phẩm từ server
+        Registry rg = LocateRegistry.getRegistry("203.162.10.109", 1099);
+        ObjectService sv = (ObjectService) rg.lookup("RMIObjectService");
+        BookX book = (BookX) sv.requestObject("B21DCCN012", "CoWosBho");
+        System.out.println(book);
+        //Tạo mã
+        String code = "";
+        String[] tmp = book.getAuthor().split(" ");
+        code+=tmp[0].charAt(0);code+=tmp[tmp.length - 1].charAt(tmp[tmp.length - 1].length() - 1);
+        code+=String.format("%02d%d%d", book.getYearPublished()%100, 
+                book.getGenre().trim().length(), book.getTitle().length()%10);
+        book.setCode(code);
+        // c. 
+        sv.submitObject("B21DCCN012", "CoWosBho", book);
+    }
+}
+
+9. chuyen doi la ma thap phan
+import java.rmi.*;
+import java.rmi.registry.*;
+import java.util.*;
+import RMI.CharacterService;
+public class ChuyenDoiLaMaThapPhan {
+    public static long trans(char c){
+        if (c=='I') return 1;
+        else if (c=='V') return 5;
+        else if (c=='X') return 10;
+        else if (c=='L') return 50;
+        else if (c=='C') return 100;
+        else if (c=='D') return 500;
+        else return 1000;
+    }
+    public static long change(String s){
+        long tong = 0;
+        tong+= trans(s .charAt(s.length()-1));
+        for(int i = s.length() - 2;i>=0;i--){
+            if(trans(s.charAt(i+ 1))>trans(s.charAt(i))) tong-=trans(s.charAt(i));
+            else tong+=trans(s.charAt(i));
+        }
+        return tong;
+    }
+    public static void main(String[] args) throws Exception{
+        //a.
+        Registry rg = LocateRegistry.getRegistry("203.162.10.109", 1099);
+        CharacterService sv = (CharacterService) rg.lookup("RMICharacterService");
+        String s = sv.requestCharacter("B21DCCN015", "0JaasIw6");
+        System.out.println(s);
+        //c. Gửi
+        System.out.println(change(s));
+        sv.submitCharacter("B21DCCN015", "0JaasIw6", String.valueOf(change(s)));
+    }
+}
+
+10. giai ma base64
+import RMI.ByteService;
+import java.rmi.registry.LocateRegistry;
+import java.rmi.registry.Registry;
+import java.util.Base64;
+public class GiaiMaBase64 {
+    public static void main(String[] args) throws Exception{
+        // a. Nhận dữ liệu từ server
+        Registry rg = LocateRegistry.getRegistry("203.162.10.109", 1099);
+        ByteService sv = (ByteService) rg.lookup("RMIByteService");
+        byte[] a = sv.requestData("B21DCCN015", "oeJljCIf");
+        // b. Giải mã 
+        String s = new String(a);  //Byte -->String
+        System.out.println(s);
+        byte[] ans = Base64.getDecoder().decode(s);  // Giải mã Base64
+        for (byte x: ans) System.out.print(x + " ");
+        System.out.println();
+        // c. 
+        sv.submitData("B21DCCN015", "oeJljCIf", ans);
+    }
+}
+
+11. liet ke so Nguyen to
+import java.rmi.*;
+import java.rmi.registry.*;
+import java.util.*;
+import RMI.DataService;
+public class LietKeSoNguyenTo {
+    public static void main(String[] args) throws Exception {
+        // a. Nhận dữ liệu
+        Registry rg = LocateRegistry.getRegistry("203.162.10.109", 1099);
+        DataService sv = (DataService) rg.lookup("RMIDataService");
+        int N = (int) sv.requestData("B21DCCN015", "nD8MdtME");
+        System.out.println(N);
+        // b. Xử lý: Tìm list các SNT
+        List<Integer> res = new ArrayList<>();
+        for(int i = 2;i<=N;i++){
+            if(check(i)==1) res.add(i);
+        }
+        System.out.println(res);
+        // c. Gửi kết quả
+        sv.submitData("B21DCCN015", "NMATI6Zw", res);
+    }
+    public static int check(int n){//ktra snt
+        for(int i = 2;i*i<=n;i++){
+            if(n%i==0) return 0;
+        }
+        return 1;
+    }
+}
+
+12. phuong sai
+import java.rmi.*;
+import java.rmi.registry.*;
+import java.util.*;
+import RMI.DataService;
+public class PhuongSai {
+    public static void main(String[] args) throws Exception {
+        // a. Nhận dữ liệu
+        Registry rg = LocateRegistry.getRegistry("203.162.10.109", 1099);
+        DataService sv = (DataService) rg.lookup("RMIDataService");
+        String s = (String) sv.requestData("B21DCCN016", "uZMEY3Zg");
+        System.out.println(s);
+        // b. Xử lý: Tìm danh sách các bộ ba số Pythagore
+        ArrayList<Double> a = new ArrayList<>();
+        s = s.replace(",", " ");
+        String[] tmp = s.trim().split("\\s+");
+        for (String x : tmp) a.add(Double.parseDouble(x));
+        int n = a.size(); 
+        double tong = 0, tongTmp = 0;
+        for (double x : a) tong += x;
+        double tbc = tong / (double) n;
+        for (double x : a) tongTmp += (x - tbc) * (x - tbc);
+        double pSai = tongTmp / n;  
+        double doLechChuan = Math.sqrt(pSai);
+        System.out.println(pSai);
+        System.out.println(doLechChuan);
+        // c. Gửi kết quả
+        String res = String.format("%.2f : %.2f", pSai, doLechChuan);
+        System.out.println(res);
+        sv.submitData("B21DCCN016", "uZMEY3Zg", res);
+    }
+}
+
+13. liet ke so doi xung
+import RMI.DataService;
+import java.rmi.registry.LocateRegistry;
+import java.rmi.registry.Registry;
+import java.util.*;
+public class LietKeSoDoiXung {
+    public static boolean check(int x){
+        String s = x+"";
+        for(int i = 0;i<=s.length()/2;i++){
+            if(s.charAt(i)!=s.charAt(s.length() - i - 1)) return false;
+        }
+        return true;
+    }
+    public static void main(String[] args) throws Exception{
+        Registry rg = LocateRegistry.getRegistry("203.162.10.109", 1099);
+        DataService sv = (DataService) rg.lookup("RMIDataService");
+        String s = (String) sv.requestData("B21DCCN021", "t3cBY2uk");
+        System.out.println(s);
+        s = s.replace(";", "");
+        String []tmp = s.trim().split("\\s+");
+        int n = Integer.parseInt(tmp[0].trim()), k = Integer.parseInt(tmp[1].trim());
+        List<Integer>a = new ArrayList<>();
+        for(int i = n;i<k;i++){
+            if(check(i)) a.add(i);
+        }
+        System.out.println(a);
+        sv.submitData("B21DCCN021", "t3cBY2uk", a);
+    }
+}
+
+14. ma hoa vigen
+import java.util.*;
+import java.rmi.*;
+import java.rmi.registry.*;
+import RMI.CharacterService;
+public class MaHoaVigen {
+    public static void main(String[] args) throws Exception{
+        Registry rg = LocateRegistry.getRegistry("203.162.10.109", 1099);
+        CharacterService sv = (CharacterService) rg.lookup("RMICharacterService");
+        String s = sv.requestCharacter("B21DCCN021", "Y7YMXHs4");
+        System.out.println(s);
+        int idx = s.indexOf(";");
+        String keyW = s.substring(0, idx), text = s.substring(idx + 1), ans = "";
+        for(int i = 0;i<text.length();i++){
+            char x = text.charAt(i), y = keyW.charAt(i % keyW.length());
+            char z;
+            if (Character.isUpperCase(x)) z = (char) ((x - 'A' + y - 'A') % 26 + 'A');
+            else z = (char) ((x - 'a' + y - 'a') % 26 + 'a');
+            ans+=z;
+        }
+        System.out.println(ans);
+        sv.submitCharacter("B21DCCN021", "Y7YMXHs4", ans);
+    } 
+}
+
+15. thuong mai dien tu
+import RMI.Order;
+import java.rmi.*;
+import java.rmi.registry.*;
+import RMI.ObjectService;
+public class TDMT {
+    public static void main(String[] args) throws Exception{
+        Registry rg = LocateRegistry.getRegistry("203.162.10.109", 1099);
+        ObjectService sv = (ObjectService) rg.lookup("RMIObjectService");
+        Order order = (Order) sv.requestObject("B21DCCN021", "vLJWvWpf");
+        System.out.println(order);
+        //b.
+        String x = order.getShippingType().substring(0, 2).toUpperCase(); // Hai ký tự đầu của shippingType
+        String y = order.getCustomerCode().substring(order.getCustomerCode().length() - 3); // Ba ký tự cuối của customerCode
+        String z = order.getOrderDate().substring(8, 10) + order.getOrderDate().substring(5, 7); // ddMM từ orderDate
+        String orderCode = x + y + z;
+        order.setOrderCode(orderCode);
+        //c
+        System.out.println(order);
+        sv.submitObject("B21DCCN021", "vLJWvWpf", order);
+    }
+}
+
+16. ma hoa caesar 1, dich lui
+import java.rmi.*;
+import java.rmi.registry.*;
+import java.util.*;
+import RMI.CharacterService;
+public class MaHoaCaesar1 {
+    public static void main(String[] args) throws Exception{
+        Registry rg = LocateRegistry.getRegistry("203.162.10.109", 1099);
+        CharacterService sv = (CharacterService) rg.lookup("RMICharacterService");
+        String s = sv.requestCharacter("B21DCCN022", "j4rStb2a");
+        System.out.println(s);
+        //b.
+        String ans = "";
+        int dich = s.length()%7;
+        for(char x: s.toCharArray()){
+            char base = Character.isUpperCase(x) ? 'A' : 'a';
+            x = (char) ((x - base - dich + 26) % 26 + base);
+            ans+=x;
+        }
+        System.out.println(ans);
+        //c.
+        sv.submitCharacter("B21DCCN022", "j4rStb2a", ans);
+    }
+}
+
+17. phan tich thua so nguyen to
+import java.util.*;
+import RMI.DataService;
+import java.rmi.registry.LocateRegistry;
+import java.rmi.registry.Registry;
+public class PhanTichTSNT {
+    public static void main(String[] args) throws Exception{
+        Registry rg = LocateRegistry.getRegistry("203.162.10.109", 1099);
+        DataService sv = (DataService) rg.lookup("RMIDataService");
+        int n = (int) sv.requestData("B21DCCN022", "zzmmquoc");
+        System.out.println(n);
+        List<Integer>a = new ArrayList<>();
+        for(int i = 2;i*i<=n;i++){
+            while(n%i==0){
+                a.add(i);
+                n/=i;
+            }
+        }
+        if(n>1) a.add(n);
+        System.out.println(a);
+        sv.submitData("B21DCCN022", "zzmmquoc", a);
+    }
+}
+
+18. quan ly sinh vien
+import java.util.*;
+import java.rmi.*;
+import java.rmi.registry.*;
+import RMI.ObjectService;
+import RMI.Student;
+public class QuanLySinhVien {
+    public static String chuanhoa(String s) {
+        return Character.toUpperCase(s.charAt(0)) + s.substring(1).toLowerCase();
+    }
+    public static String chuanhoa2(String s){
+        String []tmp = s.trim().split("\\s+");
+        String res = "";
+        for(int i = 0;i<tmp.length - 1;i++) res+=chuanhoa(tmp[i]) + " ";
+        res+=tmp[tmp.length - 1].toUpperCase();
+        return res;
+    }
+    public static void main(String[] args) throws Exception{
+        Registry rg = LocateRegistry.getRegistry("203.162.10.109", 1099);
+        ObjectService sv = (ObjectService) rg.lookup("RMIObjectService");
+        Student student = (Student) sv.requestObject("B21DCCN023", "lNV6xzmk");
+        System.out.println(student);
+        student.setName(chuanhoa2(student.getName()));
+        String code = String.format("B%d", student.getEnrollmentYear()%100);
+        String []tmp = student.getName().split("\\s+");
+        code+=tmp[tmp.length - 1].toUpperCase() + "_";
+        for(int i = 0;i<tmp.length - 1;i++) code+=Character.toUpperCase(tmp[i].charAt(0));
+        student.setCode(code);
+        System.out.println(student);
+        //c.
+        sv.submitObject("B21DCCN023", "lNV6xzmk", student);
+    }
+}
+
+19. liet ke so chinh Phuong
+import RMI.DataService;
+import java.rmi.registry.LocateRegistry;
+import java.rmi.registry.Registry;
+import java.util.*;
+public class LietKeSoCP {
+    public static boolean check(int x){
+        double y = Math.sqrt(x);
+        int y1 = (int)y;
+        return y == y1;
+    }
+    public static void main(String[] args) throws Exception{
+        Registry rg = LocateRegistry.getRegistry("203.162.10.109", 1099);
+        DataService sv = (DataService) rg.lookup("RMIDataService");
+        int n = (int) sv.requestData("B21DCCN028", "eTHcAYZh");
+        System.out.println(n);
+        List<Integer>a = new ArrayList<>();
+        for(int i = 1;i<n;i++){
+            if(check(i)) a.add(i);
+        }
+        System.out.println(a);
+        sv.submitData("B21DCCN028", "eTHcAYZh", a);
+    }
+}
+
+20. ma hoa caesar 2, dich tien
+import RMI.ByteService;
+import java.rmi.registry.LocateRegistry;
+import java.rmi.registry.Registry;
+public class MaHoaCaesar2 {
+    public static void main(String[] args) throws Exception{
+        Registry rg = LocateRegistry.getRegistry("203.162.10.109", 1099);
+        ByteService sv = (ByteService) rg.lookup("RMIByteService");
+        byte[] a = sv.requestData("B21DCCN028", "i0EVI2TB");
+        for(byte x: a) System.out.print(x + " ");
+        System.out.println("");
+        int doDich = a.length;
+        for (int i = 0; i < a.length; i++) a[i]+=doDich;
+        for(byte x: a) System.out.print(x + " ");
+        //c.
+        sv.submitData("B21DCCN028", "i0EVI2TB", a);
+    }
+}
+
+21. ma hoa base64
+import RMI.CharacterService;
+import java.rmi.registry.LocateRegistry;
+import java.rmi.registry.Registry;
+import java.util.Base64;
+public class MaHoaBase64 {
+    public static void main(String[] args) throws Exception{
+        Registry rg = LocateRegistry.getRegistry("203.162.10.109", 1099);
+        CharacterService sv = (CharacterService) rg.lookup("RMICharacterService");
+        String s = sv.requestCharacter("B21DCCN029", "psd4Jmnt");
+        System.out.println(s);
+        //
+        byte []tmp = Base64.getEncoder().encode(s.getBytes());
+        String ans = new String(tmp);
+        System.out.println(ans);
+        //
+        sv.submitCharacter("B21DCCN029", "psd4Jmnt", ans);
+    }
+}
+
+22. sap xep chan le
+import RMI.ByteService;
+import java.rmi.registry.LocateRegistry;
+import java.rmi.registry.Registry;
+public class SapXepChanLe {
+    public static void main(String[] args) throws Exception{
+        //a.
+        Registry rg = LocateRegistry.getRegistry("203.162.10.109", 1099);
+        ByteService sv = (ByteService) rg.lookup("RMIByteService");
+        byte[] a = sv.requestData("B21DCCN029", "A7hytb1V");
+        for(byte x: a) System.out.print(x + " ");
+        System.out.println("");
+        //b. sx
+        byte []res = new byte[a.length];
+        int idx = 0;
+        for(byte x: a){
+            if(x % 2==0)  res[idx++] = x;
+        }
+        for(byte x: a){
+            if(x % 2==1)  res[idx++] = x;
+        }
+        for(byte x: res) System.out.print(x + " ");
+        //c.
+        sv.submitData("B21DCCN028", "A7hytb1V", res);
+    }
+}
+
+23. to chuc su kien
+import java.rmi.*;
+import java.rmi.registry.*;
+import RMI.ObjectService;
+import RMI.Event;
+public class ToChucSuKien {
+    public static void main(String[] args) throws Exception{
+        //a.
+        Registry rg = LocateRegistry.getRegistry("203.162.10.109", 1099);
+        ObjectService sv = (ObjectService) rg.lookup("RMIObjectService");
+        Event event = (Event) sv.requestObject("B21DCCN029", "FKrGvwLM");
+        System.out.println(event);
+        //b.
+        String ans = "";
+        int x = event.getExpectedAttendance();
+        //
+        if(x>=1000) ans = "L";
+        else if (x>=500 && x<=999) ans = "M";
+        else ans = "S";
+        //
+        String []tmp = event.getEventName().trim().split("\\s+");
+        ans+=Character.toUpperCase(tmp[0].charAt(0));
+        ans+=Character.toUpperCase(tmp[tmp.length - 1].charAt(tmp[tmp.length - 1].length() - 1));
+        //
+        String tmp1 = event.getEventDate();
+        tmp1 = tmp1.replace("-", " ");
+        String []tmp2 = tmp1.trim().split("\\s+");
+        ans+=tmp2[2] + tmp2[1];
+        event.setEventCode(ans);
+        //c.
+        System.out.println(event);
+        sv.submitObject("B21DCCN029", "FKrGvwLM", event);
+    } 
+}
+
+24. chuyen doi thap phan la ma
+import RMI.CharacterService;
+import java.rmi.registry.LocateRegistry;
+import java.rmi.registry.Registry;
+public class ChuyenDoiThapPhanLaMa {
+    public static void main(String[] args)throws Exception{
+        Registry rg = LocateRegistry.getRegistry("203.162.10.109", 1099);
+        CharacterService sv = (CharacterService) rg.lookup("RMICharacterService");
+        String s = sv.requestCharacter("B21DCCN032", "ADu6zRYE");
+        System.out.println(s);
+        //b.
+        String rm = "";
+        int dec = Integer.parseInt(s);
+        int[] tp = {1000, 900, 500, 400, 100, 90, 50, 40, 10, 9, 5, 4, 1};//thập phân
+        String[] lm = {"M", "CM", "D", "CD", "C", "XC", "L", "XL", "X", "IX", "V", "IV", "I"};// la mã
+        for(int i = 0;i<tp.length;i++){
+            while(dec >=tp[i]){
+                rm+=lm[i];
+                dec-=tp[i];
+            }
+        }
+        System.out.println(rm);     
+        //c.
+        sv.submitCharacter("B21DCCN032", "ADu6zRYE", rm);
+    }
+}
+
+25. ma hoa hexa
+import java.rmi.*;
+import java.rmi.registry.*;
+import RMI.ByteService;
+public class MaHoaHexa {
+    public static void main(String[] args) throws Exception {
+        // a. Nhận dữ liệu từ server
+        Registry rg = LocateRegistry.getRegistry("203.162.10.109", 1099);
+        ByteService sv = (ByteService) rg.lookup("RMIByteService");
+        byte[] a = sv.requestData("B21DCCN032", "pK0IZNnt");
+        for (byte x : a) System.out.print(x + " ");
+        System.out.println();
+        // b. Chuyển đổi mảng byte thành chuỗi hexa
+        String res = "";
+        for (byte x : a) res+=String.format("%02x", x & 0xFF);
+        System.out.println(res);
+        byte[] ans = res.toString().getBytes();
+        sv.submitData("B21DCCN032", "pK0IZNnt", ans);
+    }
+}
+
+26. nen rle
+import java.util.*;
+import java.rmi.*;
+import java.rmi.registry.*;
+import RMI.ByteService;
+public class NenRLE {
+    public static void main(String[] args) throws Exception{
+        Registry rg = LocateRegistry.getRegistry("203.162.10.109", 1099);
+        ByteService sv = (ByteService) rg.lookup("RMIByteService");
+        byte[] a = sv.requestData("B21DCCN036", "2uG0lQGi");
+        for (byte x : a) System.out.print(x + " ");
+        System.out.println();
+        // b. 
+        int cnt = 1;
+        ArrayList<Byte>res = new ArrayList<>();
+        for(int i = 1;i<a.length;i++){
+            if(a[i] == a[i - 1]) cnt++;
+            else{
+                res.add(a[i - 1]); res.add((byte)cnt);
+                cnt = 1;
+            }
+        }
+        res.add(a[a.length - 1]); res.add((byte)cnt);
+        //Cóp sang mảng
+        byte []ans = new byte[res.size()];
+        int idx = 0;
+        for(byte x: res) ans[idx++] = x;
+        for(byte x: ans) System.out.print(x + " ");
+        sv.submitData("B21DCCN036", "2uG0lQGi", ans);        
+    }
+}
+
+27. quan ly nhan vien
+import java.rmi.*;
+import java.rmi.registry.*;
+import RMI.ObjectService;
+import RMI.Employee;
+public class QuanLyNhanVien {
+    public static void main(String[] args) throws Exception{
+        //a.
+        Registry rg = LocateRegistry.getRegistry("203.162.10.109", 1099);
+        ObjectService sv = (ObjectService) rg.lookup("RMIObjectService");
+        Employee employee = (Employee) sv.requestObject("B21DCCN038", "7fSWnlHB");
+        System.out.println(employee);
+        //b.tổng cs
+        int tongCS = 0, x = employee.getExperienceYears(), y = employee.getExperienceYears();
+        while(x>0){
+            tongCS+=x%10;
+            x/=10;
+        }
+        //tổng ước
+        int soUoc = 0;
+        for(int i = 1;i<=y;i++){
+            if(y%i==0) soUoc++;
+        }
+        //factor
+        double factor = (double)(employee.getExperienceYears() + tongCS + soUoc)/100.0;
+        double Final = (employee.getBaseSalary()) * (1 + factor);
+        //
+        employee.setFinalSalary(Final);
+        System.out.println(employee);
+        //c.
+        sv.submitObject("B21DCCN038", "7fSWnlHB", employee);
+    }
+}
+
+28. quan ly su kien
+import java.rmi.*;
+import java.rmi.registry.*;
+import RMI.ObjectService;
+import RMI.Ticket;
+import java.util.*;
+public class QuanLySuKien {
+    public static void main(String[] args) throws Exception{
+        Registry rg = LocateRegistry.getRegistry("203.162.10.109", 1099);
+        ObjectService sv = (ObjectService) rg.lookup("RMIObjectService");
+        Ticket ticket = (Ticket) sv.requestObject("B21DCCN048", "Uct8bABt");
+        //Ticket ticket = new Ticket(1, "Charity Concert", "15/06/2024");
+        System.out.println(ticket);
+        //Lấy tên
+        String s = ticket.getEventName().toUpperCase();
+        String res = "";
+        res+=String.format("%c%c", Character.toUpperCase(s.charAt(0)), (char)Character.toUpperCase(s.charAt(s.length() - 1)));
+        //Lấy ngày sinh
+        String s1 = ticket.getSaleDate();
+        s1 = s1.replace("/", " ");
+        String []tmp = s1.trim().split("\\s+");
+        res+=tmp[1] + tmp[0];
+        //Lấy 2 chữ số
+        Set<Integer>si = new HashSet<>();
+        for(char x: s1.toCharArray()){
+            if(Character.isDigit(x)) si.add(x - '0');
+        }
+        for(int i = 9;i >= 0;i--){
+            if(!si.contains(i)){
+                res+=i;
+                break;
+            }
+        }
+        for(int i = 0;i<=9;i++){
+            if(!si.contains(i)){
+                res+=i;
+                break;
+            }
+        }
+        ticket.setTicketCode(res);
+        System.out.println(ticket);
+        //c.
+        sv.submitObject("B21DCCN048", "Uct8bABt", ticket);
+    }
+}
+
+29. ma hoa url
+import java.rmi.*;
+import java.rmi.registry.*;
+import java.util.*;
+import java.net.URLEncoder;
+import RMI.CharacterService;
+public class MaHoaURL {
+    public static void main(String[] args) throws Exception{
+        Registry rg = LocateRegistry.getRegistry("203.162.10.109", 1099);
+        CharacterService sv = (CharacterService) rg.lookup("RMICharacterService");
+        String s = sv.requestCharacter("B21DCCN053", "KkihaRAB");
+        System.out.println(s);
+        //b.
+        String ans = URLEncoder.encode(s, "UTF-8");
+        System.out.println(ans);
+        //c.
+        sv.submitCharacter("B21DCCN053", "KkihaRAB", ans);
+    }
+}
+
+30. sinh to hop
+import RMI.DataService;
+import java.rmi.registry.LocateRegistry;
+import java.rmi.registry.Registry;
+import java.util.*;
+public class SinhToHop {
+    static int ok; 
+    public static void kt(int a[], int k) {
+        for (int i = 1; i <= k; i++) a[i] = i;
+    }
+    public static void sinh(int a[], int n, int k) {
+        int i = k;
+        while (i >= 1 && a[i] == n - k + i) i--;
+        if (i == 0) {
+            ok = 0;
+        } else {
+            a[i]++;
+            for (int j = i + 1; j <= k; j++) a[j] = a[j - 1] + 1;
+        }
+    }
+    public static void main(String[] args) throws Exception{
+        Registry rg = LocateRegistry.getRegistry("203.162.10.109", 1099);
+        DataService sv = (DataService) rg.lookup("RMIDataService");
+        String s = (String)sv.requestData("B21DCCN053", "juC3u7C6");
+        //String s = "2, 0, 5, 8, 1 ;3"; 
+        System.out.println(s);
+        int idx = s.indexOf(";");
+        String s1 = s.substring(0, idx), s2 = s.substring(idx + 1);
+        int k = Integer.parseInt(s2.trim());// Lấy số k
+        // Lấy ra mảng và sắp xếp
+        ArrayList<Integer> a = new ArrayList<>();
+        s1 = s1.replace(",", " ");
+        String[] tmp = s1.trim().split("\\s+");
+        for (String x : tmp) a.add(Integer.parseInt(x));
+        // Bắt đầu sinh tổ hợp. Khởi tạo
+        int n = a.size();
+        int[] genIdx = new int[k + 1];
+        kt(genIdx, k);
+        ok = 1;
+        // Duyệt qua từng tổ hợp chỉ số
+        ArrayList<ArrayList<Integer>> ans = new ArrayList<>();
+        while (ok == 1) {
+            ArrayList<Integer> tmp1 = new ArrayList<>();
+            for (int i = 1; i <= k; i++) tmp1.add(a.get(genIdx[i] - 1));
+            ans.add(tmp1);
+            sinh(genIdx, n, k);
+        }
+        //c.
+        System.out.println(ans);
+        sv.submitData("B21DCCN053", "juC3u7C6", ans);
+    }
+}
+
+31. lon thu k
+import java.rmi.*;
+import java.rmi.registry.*;
+import java.util.*;
+import RMI.ByteService;
+public class LonThuK {
+    public static void main(String[] args) throws Exception{
+        Registry rg = LocateRegistry.getRegistry("203.162.10.109", 1099);
+        ByteService sv = (ByteService) rg.lookup("RMIByteService");
+        byte[] a = sv.requestData("B21DCCN066", "uIKHCTWG");
+        for(byte x: a) System.out.print(x + " ");  
+        System.out.println();
+        //b.
+        byte []b = Arrays.copyOf(a, a.length);
+        int k = a[a.length - 1], pos = 0;
+        Arrays.sort(a);
+        for(int i = 0;i<b.length;i++){
+            if(b[i]==a[a.length - k]){
+                pos = i;
+                break;
+            }
+        }
+        byte []ans = {(byte)a[a.length - k], (byte)(pos + 1)};
+        for(byte x: ans) System.out.print(x + " ");
+        //c.
+        sv.submitData("B21DCCN066", "uIKHCTWG", ans);
+    }
+}
+
+32. bo ba pytago
+import java.rmi.*;
+import java.rmi.registry.*;
+import java.util.*;
+import RMI.DataService;
+public class BoBaPytago {
+    public static void main(String[] args) throws Exception {
+        // a. Nhận dữ liệu
+        Registry rg = LocateRegistry.getRegistry("203.162.10.109", 1099);
+        DataService sv = (DataService) rg.lookup("RMIDataService");
+        int N = (int) sv.requestData("B21DCCN319", "NMATI6Zw");
+        System.out.println(N);
+        // b. Xử lý: Tìm danh sách các bộ ba số Pythagore
+        List<List<Integer>> res = new ArrayList<>();
+        for (int a = 1; a <= N; a++) {
+            for (int b = a + 1; b <= N; b++) {
+                for (int c = b + 1; c <= N; c++) {
+                    if (a * a + b * b == c * c) {
+                        List<Integer> triple = new ArrayList<>();
+                        triple.add(a); triple.add(b); triple.add(c);
+                        res.add(triple);
+                    }
+                }
+            }
+        }
+        System.out.println(res);
+        // c. Gửi kết quả
+        sv.submitData("B21DCCN319", "NMATI6Zw", res);
+    }
+}
+
+33. xuat hien nhieu nhat, xuat hien lon nhat
+import java.rmi.*;
+import java.rmi.registry.*;
+import java.util.*;
+import RMI.ByteService;
+public class XHMax {
+    public static void main(String[] args) throws Exception {
+        // a. Nhận dữ liệu từ server
+        Registry rg = LocateRegistry.getRegistry("203.162.10.109", 1099);
+        ByteService sv = (ByteService) rg.lookup("RMIByteService");
+        byte[] a = sv.requestData("B21DCCN319", "1mPMIkGJ");
+        for(byte x: a) System.out.print(x + " ");
+        System.out.println("");
+        //b. Đếm
+        int[] cnt = new int[128]; 
+        for (byte x : a) cnt[x]++;
+        byte ptuMax = a[0];
+        int slMax = cnt[ptuMax];
+        for (byte x : a) {
+            if (cnt[x] > slMax) {
+                ptuMax = x;
+                slMax = cnt[x];
+            }
+        }
+        System.out.println(ptuMax + " " + slMax);
+        // c. Gửi
+        byte[] res = {ptuMax, (byte) slMax};
+        sv.submitData("B21DCCN319", "1mPMIkGJ", res);
+    }
+}
+
+34. xu ly san pham 1
+import java.rmi.*;
+import java.rmi.registry.*;
+import RMI.ObjectService;
+import RMI.Product;
+public class XuLySanPham1 {
+    public static void main(String[] args) throws Exception {
+        //a. Nhận sản phẩm từ server
+        Registry rg = LocateRegistry.getRegistry("203.162.10.109", 1099);
+        ObjectService sv = (ObjectService) rg.lookup("RMIObjectService");
+        Product product = (Product) sv.requestObject("B21DCCN319", "dx3nt4Ij");
+        System.out.println(product);
+        // b. Thực hiện chuẩn hóa sản phẩm:
+        product.setCode(product.getCode().toUpperCase());// Chuyển mã sản phẩm thành in hoa
+        product.setExportPrice(product.getImportPrice() * 1.2f);
+        System.out.println("Normalized product: " + product);
+        // c. Triệu gọi phương thức submitObject để gửi đối tượng đã chuẩn hóa trở lại server
+        sv.submitObject("B21DCCN319", "dx3nt4Ij", product);
+    }
+}
+
+35. xu ly van ban
+import java.rmi.*;
+import java.rmi.registry.*;
+import java.util.*;
+import RMI.CharacterService;
+public class XuLyVanBan {
+    public static void main(String[] args) throws Exception {
+        // a. Nhận chuỗi từ server
+        Registry rg = LocateRegistry.getRegistry("203.162.10.109", 1099);
+        CharacterService sv = (CharacterService) rg.lookup("RMICharacterService");
+        String s = sv.requestCharacter("B21DCCN319", "NFldNPp6");
+        System.out.println(s);
+        // b. Xử lý xâu
+        s = s.replace("\"", "");  s = s.replace("{", "");  s = s.replace("}", "");   
+        String[] tmp = s.trim().split(",");// Tách chuỗi thành các cặp key-value
+        String chan = "", le = "";
+        for (int i = 0; i < tmp.length; i++) {
+            tmp[i] = tmp[i].trim(); 
+            if (i % 2 == 0) {
+                if (chan.length() > 0) chan+=", ";
+                chan+=tmp[i];
+            } else {
+                if (le.length() > 0) le+=", ";
+                le+=tmp[i];
+            }
+        }
+        String res = chan + "; " + le;
+        System.out.println(res);
+        // c. Gửi kết quả lại server
+        sv.submitCharacter("B21DCCN319", "NFldNPp6", res);
+    }
+}
+
+36. dem so lan xuat hien 1
+import java.rmi.*;
+import java.rmi.registry.*;
+import java.util.*;
+import RMI.CharacterService;
+public class DemSoLanXH1 {
+    public static void main(String[] args) throws Exception {
+        // a. Nhận chuỗi từ server
+        Registry rg = LocateRegistry.getRegistry("203.162.10.109", 1099);
+        CharacterService sv = (CharacterService) rg.lookup("RMICharacterService");
+        String s = sv.requestCharacter("B21DCCN564", "U5BEBBOW");
+        System.out.println(s);
+        // b. Xử lý xâu
+        String res = "";
+        int[] cnt = new int[256]; 
+        for (char x : s.toCharArray()) cnt[x]++;
+        for(char x: s.toCharArray()){
+            if(cnt[x] > 0){
+                res+=String.format("%c%d", x, cnt[x]);
+                cnt[x] = 0;
+            }
+        }
+        System.out.println(res);
+        // c. Gửi kết quả lại server
+        sv.submitCharacter("B21DCCN564", "U5BEBBOW", res);
+    }
+}
+
+37. hoan vi tiep theo
+
+import java.rmi.*;
+import java.rmi.registry.*;
+import java.util.*;
+import RMI.DataService;
+public class HoanViTiepTheo {
+    public static void main(String[] args) throws Exception {
+        // a. Nhận dữ liệu
+        Registry rg = LocateRegistry.getRegistry("203.162.10.109", 1099);
+        DataService sv = (DataService) rg.lookup("RMIDataService");
+        String s = (String) sv.requestData("B21DCCN564", "3Qe0Qb5w");
+        System.out.println(s);
+        //Đẩy hết vào mảng để xử lý
+        s = s.replace(",", " ");
+        String[] tmp = s.trim().split("\\s+");
+        ArrayList<Integer> a = new ArrayList<>();
+        for (String x : tmp) a.add(Integer.parseInt(x));
+        int n = a.size();
+        //b. Sinh hoán vị kế tiếp
+        // Bước 1: Tìm vị trí đầu tiên từ cuối mà tại đó nó nhỏ hơn số đằng sau nó
+        int i = n - 2;
+        while (i >= 0 && a.get(i) >= a.get(i + 1)) i--;
+        // Bước 2: Kiểm tra nếu không còn hoán vị nào lớn hơn
+        if (i < 0) Collections.sort(a); // Đưa về hoán vị đầu tiên
+        else {
+            // Bước 3: Tìm vị trí đầu tiên từ cuối lớn hơn a[i]
+            int j = n - 1;
+            while (a.get(j) <= a.get(i)) j--;
+            Collections.swap(a, i, j);// Hoán đổi a[i] và a[j]
+            // Bước 4: Lật ngược đoạn từ i + 1 đến cuối mảng
+            int l = i + 1, r = n - 1;
+            while (l < r) {
+                Collections.swap(a, l, r);
+                l++;
+                r--;
+            }
+        }
+        String res = "";
+        for(int x: a) res+=String.format("%d,", x);
+        res = res.substring(0, res.length() - 1);
+        System.out.println(res);
+        // c. Gửi kết quả
+        sv.submitData("B21DCCN564", "3Qe0Qb5w", res);
+    }
+}
+
+38. xuat hien it nhat, xuat hien nho nhat
+import java.rmi.*;
+import java.rmi.registry.*;
+import java.util.*;
+import RMI.ByteService;
+public class XHMin {
+    public static void main(String[] args) throws Exception {
+        // a. Nhận dữ liệu từ server
+        Registry rg = LocateRegistry.getRegistry("203.162.10.109", 1099);
+        ByteService sv = (ByteService) rg.lookup("RMIByteService");
+        byte[] a = sv.requestData("B21DCCN564", "L7A2NPQU");
+        for(byte x: a) System.out.print(x + " ");
+        System.out.println("");
+        //b. Đếm
+        int[] cnt = new int[10005]; 
+        for (byte x : a) cnt[x]++;
+        byte ptuMin = a[0];
+        int slMin = cnt[a[0]];
+        for (byte x : a) {
+            if (cnt[x] < slMin) {
+                ptuMin = x;
+                slMin = cnt[x];
+            }
+        }
+        System.out.println(ptuMin + " " + slMin);
+        // c. Gửi
+        byte[] res = {ptuMin, (byte)slMin};
+        sv.submitData("B21DCCN564", "L7A2NPQU", res);
+    }
+}
+
+38. xuat hien it nhat trong mang
+import RMI.ByteService;
+import java.net.MalformedURLException;
+import java.rmi.Naming;
+import java.rmi.NotBoundException;
+import java.rmi.RemoteException;
+import java.util.Arrays;
+
+public class RMIClientByte1 {
+    public static void main(String[] args) throws MalformedURLException, NotBoundException, RemoteException {
+        String serverHost = "36.50.135.242";
+        int serverPort = 1099;
+        String studentCode = "B22DCCN743";
+        String exCode = "pJznV29N";
+
+        // Tim doi tuong tu xa
+        String serviceUrl = "rmi://" + serverHost + ":" + serverPort + "/RMIByteService";
+        ByteService service = (ByteService) Naming.lookup(serviceUrl);
+        System.out.println("Connected to server");
+        byte[] inputData = service.requestData(studentCode, exCode);
+        int[] cnt = new int[256];
+        for(byte x : inputData){
+            cnt[x & 0xFF]++;
+        }
+        int maxFrequency = cnt[inputData[0] & 0xFF];
+        byte num = inputData[0];
+        for(byte x : inputData){
+            if(cnt[x & 0xFF] < maxFrequency){
+                maxFrequency = cnt[x & 0xFF];
+                num = x;
+            }
+        }
+        byte[] resutl = {
+                num,
+                (byte) maxFrequency
+        };
+        System.out.println(num + " " + maxFrequency);
+        System.out.println(Arrays.toString(inputData));
+        service.submitData(studentCode, exCode, resutl);
+    }
+}
+
+39. xu ly san pham 2
+import java.rmi.*;
+import java.rmi.registry.*;
+import RMI.ObjectService;
+import RMI.ProductX;
+public class XuLySanPham2 {
+    public static void main(String[] args) throws Exception {
+        //a. Nhận sản phẩm từ server
+        Registry rg = LocateRegistry.getRegistry("203.162.10.109", 1099);
+        ObjectService sv = (ObjectService) rg.lookup("RMIObjectService");
+        ProductX product = (ProductX) sv.requestObject("B21DCCN564", "PY43T66m");
+        System.out.println(product);
+        // b. Thực hiện chuẩn hóa sản phẩm:
+        int tong = 0;
+        for(char x: product.getDiscountCode().toCharArray()){
+            if(Character.isDigit(x)) tong+=Character.getNumericValue(x);
+        }
+        product.setDiscount(tong);
+        // c. Triệu gọi phương thức submitObject để gửi đối tượng đã chuẩn hóa trở lại server
+        System.out.println(product);
+        sv.submitObject("B21DCCN564", "PY43T66m", product);
+    }
+}
+
+
+IV. WS
+
+## http://36.50.135.242:2221/DataService?wsdl
+
+0. so lon nhat tao tu a b c d
+package WS;
+
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+public class data_webservice {
+
+    public static void main(String[] args) {
+        // TODO code application logic here
+        System.out.println("Hello");
+        //data_webservice ds_web= new data_webservice();
+        String studentCode="B22DCCN743";
+        String qCode="bXyPP9iK";
+       
+        DataService ds= new DataService();
+        List<Integer> list_numbers= ds.getSoapDataServicePort().getData(studentCode,qCode);
+        for (Integer number:list_numbers){
+            System.out.println(number);
+        }
+       
+        List<String> strList = new ArrayList<>();
+            for (Integer num : list_numbers) {
+                strList.add(String.valueOf(num));
+            }
+
+        
+        Collections.sort(strList, (a, b) -> (b + a).compareTo(a + b));
+
+        StringBuilder sb = new StringBuilder();
+        for (String s : strList) {
+            sb.append(s);
+        }
+        String result = sb.toString();
+        System.out.println(result);
+       
+     
+        ds.getSoapDataServicePort().submitDataString(studentCode, qCode, result);
+       
+       
+    }
+   
+}
+
+1. phan tich thua so nguyen to
+import vn.medianews.*;
+import java.util.*;
+public class PTichTSNT {
+    public static void main(String[] args) throws Exception {
+        String msv = "B21DCCN001", qCode = "TwZpbqUg"; 
+        DataService_Service service = new DataService_Service();
+        DataService port = service.getDataServicePort();
+        List<Integer> a = port.getData(msv, qCode);
+        System.out.println(a);
+        List<String>ans = new java.util.ArrayList<>();
+        for(int x: a){
+            String tmp = "";
+            for(int i = 2;i*i<=x;i++){
+                while(x%i==0){
+                    x/=i;
+                    tmp+=String.format("%d, ", i);
+                }
+            }
+            if(x > 1) tmp+=String.format("%d, ", x);
+            tmp = tmp.trim();
+            tmp = tmp.substring(0, tmp.length() - 1);
+            ans.add(tmp);
+            System.out.println(tmp);
+        }
+        port.submitDataStringArray(msv, qCode, ans);
+    }
+}
+
+2. quan ly sinh vien
+import vn.medianews.*;
+import java.util.*;
+public class QuanLySinhVien {
+    public static void main(String[] args) throws Exception {
+        String msv = "B21DCCN001", qCode = "2RjVBzv0"; // Mã câu hỏi
+        ObjectService_Service service = new ObjectService_Service();
+        ObjectService port = service.getObjectServicePort();
+        List<StudentY> a = (List<StudentY>) port.requestListStudentY(msv, qCode);
+        for (StudentY x : a) System.out.println(x);
+        System.out.println();
+        Map<String, Float> hsg = new HashMap<>(); //key: tên môn, value: điểm thi cao nhất môn đó
+        for(StudentY x: a){
+            String mon = x.getSubject();
+            Float diemMon = x.getScore();
+            if ((!hsg.containsKey(mon)) || (diemMon > hsg.get(mon))) hsg.put(mon, diemMon);
+        }
+        List<Float>diemMax = new java.util.ArrayList<>(hsg.values());
+        List<StudentY>ans = new java.util.ArrayList<>();
+        for(StudentY x: a){
+            if(diemMax.contains(x.getScore())) ans.add(x);
+        }
+        port.submitListStudentY(msv, qCode, ans);
+    }
+} 
+
+3. dem so lan xuat hien
+import vn.medianews.*;
+import java.util.*;
+public class DemSoLanXH {
+    public static void main(String[] args) throws Exception{
+        String msv = "B21DCCN002", qCode = "TU4ULIgh"; 
+        DataService_Service service = new DataService_Service();
+        DataService port = service.getDataServicePort();
+        List<Integer>a = port.getData(msv, qCode);
+        System.out.println(a); Collections.sort(a);
+        System.out.println(a);
+        int []cnt = new int[10005];
+        for(int x: a) cnt[x]++;
+        List<String>ans = new java.util.ArrayList<>();
+        for(int x: a){
+            if(cnt[x]>0){
+                String tmp = String.format("%d, %d", x, cnt[x]);
+                ans.add(tmp);
+                cnt[x] = 0;
+            }
+        }
+        for(String x: ans){
+            System.out.println(x);
+        }
+        port.submitDataStringArray(msv, qCode, ans);
+    }
+}
+
+4. quan ly san pham
+import vn.medianews.*;
+import java.util.*;
+public class QuanLySanPham {
+    public static void main(String[] args) throws Exception {
+        String msv = "B21DCCN002", qCode = "itT8hvxF"; // Mã câu hỏi
+        ObjectService_Service service = new ObjectService_Service();
+        ObjectService port = service.getObjectServicePort();
+        ProductY product = (ProductY) port.requestProductY(msv, qCode);
+        System.out.println(product);
+        float price = product.getPrice(), taxRate = product.getTaxRate(),discount = product.getDiscount();
+        float finalPrice = price * (1 + taxRate / 100) * (1 - discount / 100);
+        product.setFinalPrice(finalPrice);
+        System.out.println(product);
+        port.submitProductY(msv, qCode, product);
+    }
+}
+
+5. sap xep chuoi
+import vn.medianews.*;
+import java.util.*;
+public class SapXepChuoi {
+    public static void main(String[] args) throws Exception {
+        // Cấu hình thông tin
+        String msv = "B21DCCN002", qCode = "x5TIDg1S"; 
+        // Tạo đối tượng dịch vụ từ web service
+        CharacterService_Service service = new CharacterService_Service();
+        CharacterService port = service.getCharacterServicePort();
+        // a. Triệu gọi phương thức requestStringArray từ server 
+        List<String> a = port.requestStringArray(msv, qCode);
+        // b. Sắp xếp các chuỗi theo số lượng nguyên âm
+        Collections.sort(a, new Comparator<String>() {
+            @Override
+            public int compare(String s1, String s2) {
+                return dem(s1) - dem(s2);
+            }
+        });
+        // c. Triệu gọi phương thức submitCharacterStringArray để gửi mảng đã sắp xếp
+        port.submitCharacterStringArray(msv, qCode, a);
+        System.out.println(a);
+    }
+    // Hàm đếm số nguyên âm trong chuỗi
+    private static int dem(String str) {
+        int cnt = 0;
+        // Các ký tự nguyên âm
+        String ngAm = "aeiouAEIOU";
+        for (int i = 0; i < str.length(); i++) {
+            if (ngAm.indexOf(str.charAt(i)) != -1) cnt++;
+        }
+        return cnt;
+    }
+}
+
+6. lon nho thu k
+import vn.medianews.*;
+import java.util.*;
+public class LonNhoThuK {
+    public static void main(String[] args) throws Exception{
+        String msv = "B21DCCN003", qCode = "WpaUTFMu"; 
+        DataService_Service service = new DataService_Service();
+        DataService port = service.getDataServicePort();
+        List<Integer>a = port.getData(msv, qCode);
+        int k = a.get(0); a.remove(0);
+        System.out.println(a + " " + k);
+        Collections.sort(a);
+        int nhoThuK = a.get(k - 1), lonThuK = a.get(a.size() - k);
+        List<Integer>ans = new java.util.ArrayList<>(Arrays.asList(lonThuK, nhoThuK));
+        port.submitDataIntArray(msv, qCode, ans);
+    }
+}
+
+7. phan loai hoc luc
+import vn.medianews.*;
+import java.util.*;
+public class PhanLoaiHocLuc {
+    public static void main(String[] args) throws Exception {
+        String msv = "B21DCCN003", qCode = "qNfIMvid"; // Mã câu hỏi
+        ObjectService_Service service = new ObjectService_Service();
+        ObjectService port = service.getObjectServicePort();
+        List<Student> a = (List<Student>) port.requestListStudent(msv, qCode);
+        for(Student x: a) System.out.println(x);
+        System.out.println();
+        List<Student>ans = new java.util.ArrayList<>();
+        for(Student x: a){
+            if(x.getScore() >=8.0) ans.add(x);
+            else if (x.getScore() < 5) ans.add(x);
+        }
+        for(Student x: ans) System.out.println(x);
+        port.submitListStudent(msv, qCode, ans);
+    }
+}
+
+8. sap xep theo len, sap xeo theo so luong Nguyen am
+import vn.medianews.*;
+import java.util.*;
+public class SXTheoLen {
+    public static void main(String[] args) throws Exception {
+        // Cấu hình thông tin
+        String msv = "B21DCCN003", qCode = "mpu9xCxR"; 
+        // Tạo đối tượng dịch vụ từ web service
+        CharacterService_Service service = new CharacterService_Service();
+        CharacterService port = service.getCharacterServicePort();
+        // a. Triệu gọi phương thức requestStringArray từ server 
+        List<String> a = port.requestStringArray(msv, qCode);
+        // b. Sắp xếp các chuỗi theo số lượng nguyên âm
+        Collections.sort(a, new Comparator<String>() {
+            @Override
+            public int compare(String s1, String s2) {
+                return s1.length() - s2.length();
+            }
+        });
+        // c. Triệu gọi phương thức submitCharacterStringArray để gửi mảng đã sắp xếp
+        port.submitCharacterStringArray(msv, qCode, a);
+        System.out.println(a);
+    }
+}
+
+9. liet ke uoc
+import vn.medianews.*;
+import java.util.*;
+public class LietKeUoc {
+    public static void main(String[] args) throws Exception{
+        String msv = "B21DCCN004", qCode = "nhFjYg0F"; 
+        DataService_Service service = new DataService_Service();
+        DataService port = service.getDataServicePort();
+        int n = (int)port.getDataDouble(msv, qCode);
+        System.out.println(n);
+        List<Integer>ans = new java.util.ArrayList<>();
+        for(int i = 1;i<=n;i++){
+            if(n%i==0) ans.add(i);
+        }
+        ans.add(0, ans.size());
+        System.out.println(ans);
+        port.submitDataIntArray(msv, qCode, ans);
+    }
+}
+
+10. quan ly nhan vien
+import vn.medianews.*;
+import java.util.*;
+public class QuanLyNhanVien {
+    public static void main(String[] args) throws Exception {
+        String msv = "B21DCCN004", qCode = "vewbvojZ"; 
+        ObjectService_Service service = new ObjectService_Service();
+        ObjectService port = service.getObjectServicePort(); 
+        List<EmployeeY>a = port.requestListEmployeeY(msv, qCode);
+        for(EmployeeY x: a) System.out.println(x);
+        Collections.sort(a, new Comparator<EmployeeY>(){
+            @Override
+            public int compare(EmployeeY o1, EmployeeY o2) {
+                return o1.getStartDate().compare(o2.getStartDate());
+            }
+        });
+        System.out.println();
+        for(EmployeeY x: a) System.out.println(x);
+        port.submitListEmployeeY(msv, qCode, a);
+    }
+}
+
+11. len max min, do dai lon nhat, do dai nho nhat
+import vn.medianews.*;
+import java.util.*;
+public class LenMaxMin {
+    public static void main(String[] args) throws Exception {
+        String msv = "B21DCCN005", qCode = "9n2rfqST"; 
+        CharacterService_Service service = new CharacterService_Service();
+        CharacterService port = service.getCharacterServicePort();
+        String s = port.requestString(msv, qCode);
+        System.out.println(s);
+        String []tmp = s.trim().split("\\s+");
+        int lenMax = tmp[0].length(), lenMin  = tmp[0].length();
+        String strMax = tmp[0], strMin = tmp[0];
+        for(String x: tmp){
+            if(x.length() < lenMin){
+                strMin = x;
+                lenMin = x.length();
+            }
+            if(x.length() > lenMax){
+                strMax = x;
+                lenMax = x.length();
+            }
+        }
+        String ans = strMax + ";" + strMin;
+        System.out.println(ans);
+        port.submitCharacterString(msv, qCode, ans);
+    }
+}
+
+12. quan ly khach hang
+import java.util.*;
+import java.time.*;
+import java.time.temporal.ChronoUnit;
+import vn.medianews.*;
+public class QuanLyKhachHang {
+    public static void main(String[] args) throws Exception {
+        String msv = "B21DCCN005", qCode = "aYiLQ3wo";
+        ObjectService_Service service = new ObjectService_Service();
+        ObjectService port = service.getObjectServicePort();
+        List<CustomerY> cus = (List<CustomerY>) port.requestListCustomerY(msv, qCode);
+        for (CustomerY x: cus) System.out.println(x);
+        System.out.println();
+        LocalDate today = LocalDate.now();
+        List<CustomerY> ans = new ArrayList<>();
+        for (CustomerY x: cus) {
+            String t = x.getLastTransactionDate().toString();
+            t = t.substring(0, 10);
+            LocalDate old = LocalDate.parse(t);
+            long thang = ChronoUnit.MONTHS.between(old, today);
+            if(thang >=6) ans.add(x);
+        }
+        for (CustomerY x: ans) System.out.println(x);
+        port.submitListCustomerY(msv, qCode, ans);
+    }
+}
+
+13. chuan hoa chuoi
+import vn.medianews.*;
+import java.util.*;
+public class ChuanHoaChuoi {
+    public static void main(String[] args) throws Exception {
+        // Cấu hình thông tin
+        String msv = "B21DCCN007", qCode = "sBQjqANT"; 
+        // Tạo đối tượng dịch vụ từ web service
+        CharacterService_Service service = new CharacterService_Service();
+        CharacterService port = service.getCharacterServicePort();
+        // a. Triệu gọi phương thức 
+        String s = port.requestString(msv, qCode);
+        System.out.println(s);
+        //b.
+        s = s.replace('_', ' ');
+        String []tmp = s.trim().split("\\s+");
+        String p = "", c = tmp[0].toLowerCase(), sn = "";
+        for(String x: tmp) p+=chuanhoa(x); 
+        for(int i = 1;i<tmp.length;i++) c+=chuanhoa(tmp[i]);
+        for(String x: tmp) sn+=x.toLowerCase()+"_"; sn = sn.substring(0, sn.length() - 1);
+        List<String>ans = new java.util.ArrayList<>();
+        ans.add(p); ans.add(c); ans.add(sn);
+        System.out.println(ans);
+        //c
+        port.submitCharacterStringArray(msv, qCode, ans);
+    }
+    public static String chuanhoa(String s){
+        return Character.toUpperCase(s.charAt(0)) + s.substring(1).toLowerCase();
+    }
+}
+
+14. tim so lon nhat
+import vn.medianews.*;
+import java.util.*;
+public class TimSoLonNhat {
+    public static void main(String[] args) throws Exception{
+        String msv = "B21DCCN007", qCode = "RiRH8wfk"; 
+        DataService_Service service = new DataService_Service();
+        DataService port = service.getDataServicePort();
+        List<Integer>a = port.getData(msv, qCode);
+        List<String>a1 = new java.util.ArrayList<>();
+        for(int x: a) a1.add(x + "");
+        Collections.sort(a1);
+        String ans = "";
+        for(String x: a1) ans+=x+ans;
+        port.submitDataString(msv, qCode, ans);
+    }
+}
+
+15. dao nguoc
+import vn.medianews.*;
+import java.util.*;
+public class DaoNguoc {
+    public static void main(String[] args) throws Exception {
+        // Cấu hình thông tin
+        String msv = "B21DCCN008", qCode = "rT6Ql5GH"; 
+        // Tạo đối tượng dịch vụ từ web service
+        CharacterService_Service service = new CharacterService_Service();
+        CharacterService port = service.getCharacterServicePort();
+        // a. Triệu gọi phương thức 
+        String s = port.requestString(msv, qCode);
+        System.out.println(s);
+        //b.
+        String ans = "";
+        for(char x: s.toCharArray()){
+            if(Character.isAlphabetic(x)) ans = x + ans;
+        }
+        System.out.println(ans);
+        //c
+        port.submitCharacterString(msv, qCode, ans);
+    }
+}
+
+16. len max min 2, do dai lon nhat nho nhat 2
+import vn.medianews.*;
+import java.util.*;
+public class LenMaxMin2 {
+    public static void main(String[] args) throws Exception {
+        String msv = "B21DCCN010", qCode = "sGJc3iD5"; 
+        CharacterService_Service service = new CharacterService_Service();
+        CharacterService port = service.getCharacterServicePort();
+        List<String> a = port.requestStringArray(msv, qCode);
+        String Max = a.get(0), Min = a.get(0);
+        for(String x: a){
+            if(x.length() > Max.length()) Max = x;
+            if(x.length() < Min.length()) Min = x;
+        }
+        String ans = Max + ";" + Min;
+        port.submitCharacterString(msv, qCode, ans);
+    }
+}
+
+17. quan ly du an 2
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import vn.medianews.*;
+import java.util.*;
+public class QuanLyDuAn {
+    public static void main(String[] args) throws Exception {
+        String msv = "B21DCCN010", qCode = "R6UOuyyE";
+        ObjectService_Service service = new ObjectService_Service();
+        ObjectService port = service.getObjectServicePort();
+        List<Project>a = (List<Project>)port.requestListProject(msv, qCode);
+        for(Project p: a) System.out.println(p);
+        System.out.println();
+        List<Project> send = new java.util.ArrayList<>();
+        LocalDate today = LocalDate.now();
+        for(Project x : a){
+            String t = x.getDueDate().toString();
+            t = t.substring(0, 10);
+            LocalDate future = LocalDate.parse(t);
+            long ngay = ChronoUnit.DAYS.between(today, future);
+            if(ngay <=15 && ngay >=0 && x.getCompletionPercentage() >=80.00) send.add(x);
+        }
+        port.submitListProject(msv, qCode, send);
+        for(Project p: send) System.out.println(p);
+    }
+}
+
+18. chuyen do phan so thanh thap phan
+import vn.medianews.*;
+import java.util.*;
+public class FractoDec {
+    public static int gcd(int a, int b){
+        while (b != 0) {
+            int temp = b;
+            b = a % b;
+            a = temp;
+        }
+        return a;
+    }
+    public static void main(String[] args) throws Exception{
+        String msv = "B21DCCN011", qCode = "ny8Fb8BU"; 
+        DataService_Service service = new DataService_Service();
+        DataService port = service.getDataServicePort();
+        double a = port.getDataDouble(msv, qCode);
+        a = Math.round(a * 100) / 100.0;
+        System.out.println(a);
+        int tu, mau = 100;
+        tu = (int) (a * 100.0);
+        int tmp = gcd(tu, mau); tu/=tmp; mau/=tmp;
+        List<Integer> ans = new java.util.ArrayList<>();
+        ans.add(tu); ans.add(mau);
+        System.out.println(ans);
+        port.submitDataIntArray(msv, qCode, ans);
+    }
+}
+
+19. nhom tu theo nguyen am
+import vn.medianews.*;
+import java.util.*;
+public class NhomTuTheoNguyenAm {
+    public static void main(String[] args) throws Exception {
+        String msv = "B21DCCN012", qCode = "32He7sZg"; 
+        CharacterService_Service service = new CharacterService_Service();
+        CharacterService port = service.getCharacterServicePort();
+        List<String> a = port.requestStringArray(msv, qCode);
+        System.out.println(a);
+        Collections.sort(a, new Comparator<String>() {
+            @Override
+            public int compare(String s1, String s2) {
+                if(dem(s1)!=dem(s2)) return dem(s1) - dem(s2);
+                return s1.compareTo(s2);
+            }
+        });
+        List<String>ans = new java.util.ArrayList<>();
+        String gr = a.get(0);
+        for(int i = 1;i<a.size();i++){
+            if(dem(a.get(i))==dem(a.get(i - 1))) gr+=", " + a.get(i);
+            else{
+                ans.add(gr);
+                gr = a.get(i);
+            }
+        }
+        ans.add(gr);
+        // c. Triệu gọi phương thức submitCharacterStringArray để gửi mảng đã sắp xếp
+        port.submitCharacterStringArray(msv, qCode, ans);
+    }
+    // Hàm đếm số nguyên âm trong chuỗi
+    private static int dem(String str) {
+        int cnt = 0;
+        // Các ký tự nguyên âm
+        String ngAm = "aeiouAEIOU";
+        for (int i = 0; i < str.length(); i++) {
+            if (ngAm.indexOf(str.charAt(i)) != -1) cnt++;
+        }
+        return cnt;
+    }
+}
+
+20. quan ly khach hang
+import vn.medianews.*;
+import java.util.*;
+public class QuanLyKhachHang {
+    public static void main(String[] args) throws Exception{
+        String msv = "B21DCCN014", qCode = "lgKj7lIF"; 
+        ObjectService_Service service = new ObjectService_Service();
+        ObjectService port = service.getObjectServicePort();
+        List<Customer>a = (List<Customer>)port.requestListCustomer(msv, qCode);
+        for(Customer x: a) System.out.println(x);
+        List<Customer>ans = new java.util.ArrayList<>();
+        for(Customer x: a){
+            if(x.getTotalSpent() > 5000 && x.getPurchaseCount() >=5) ans.add(x);
+        }
+        System.out.println();
+        for(Customer x: ans) System.out.println(x);
+        port.submitListCustomer(msv, qCode, ans);
+    }
+}
+
+21. xoay vong ky tu
+import vn.medianews.*;
+import java.util.*;
+public class XoayVongKyTu {
+    public static void main(String[] args) throws Exception {
+        String msv = "B21DCCN016", qCode = "YDcPHFgN"; 
+        CharacterService_Service service = new CharacterService_Service();
+        CharacterService port = service.getCharacterServicePort();
+        List<Integer>a = port.requestCharacter(msv, qCode);
+        int timeRot = a.get(0)%(a.size());
+        Collections.rotate(a, timeRot);
+        port.submitCharacterCharArray(msv, qCode, a);
+    }
+}
+
+22. chuyen doi thap phan thanh nhi phan
+import vn.medianews.*;
+import java.util.*;
+public class DecToBin {
+    public static void main(String[] args) throws Exception{
+        String msv = "B21DCCN021", qCode = "2jS1DTpU"; 
+        DataService_Service service = new DataService_Service();
+        DataService port = service.getDataServicePort();
+        List<Integer>a = port.getData(msv, qCode);
+        System.out.println(a);
+        List<String>ans = new java.util.ArrayList<>();
+        for(int x: a) ans.add(Integer.toBinaryString(x));
+        System.out.println(ans);
+        port.submitDataStringArray(msv, qCode, ans);
+    }
+}
+
+23. don hang 2
+import vn.medianews.*;
+import java.util.*;
+public class DonHang2 {
+    public static void main(String[] args) throws Exception{
+        String msv = "B21DCCN021", qCode = "CuW1L0ev"; 
+        ObjectService_Service service = new ObjectService_Service();
+        ObjectService port = service.getObjectServicePort();
+        List<Order>a = (List<Order>)port.requestListOrder(msv, qCode);
+        for(Order x: a) System.out.println(x);
+        HashMap<String, Float>mp = new HashMap<>();
+        for(Order x: a){
+            String maKH = x.getCustomerId(); float giaTri = x.getAmount();
+            if(!mp.containsKey(maKH)) mp.put(maKH, giaTri);
+            else mp.put(maKH, mp.get(maKH) + giaTri);
+        }
+        float maxGiaTri = 0; String maKHmax = "";
+        for (String maKH: mp.keySet()) {
+            float giaTri = mp.get(maKH);
+            if (giaTri > maxGiaTri) {
+                maxGiaTri = giaTri;
+                maKHmax = maKH;
+            }
+        }
+        List<Order>ans = new java.util.ArrayList<>();
+        for(Order x: a){
+            if(x.getCustomerId().equals(maKHmax)) ans.add(x);
+        }
+        port.submitListOrder(msv, qCode, ans);
+    }
+}
+
+24. he co so 8, he co so tam
+import vn.medianews.*;
+import java.util.*;
+public class HeCoSo8 {
+    public static void main(String[] args) throws Exception{
+        String msv = "B21DCCN025", qCode = "QBDJ1GGL"; 
+        DataService_Service service = new DataService_Service();
+        DataService port = service.getDataServicePort();
+        List<Integer>a = port.getData(msv, qCode);
+        System.out.println(a);
+        List<String>res = new java.util.ArrayList<>();
+        for(int n: a){
+            String oct = Integer.toOctalString(n), hex = Integer.toHexString(n).toUpperCase();
+            String tmp = oct + "|" + hex;
+            res.add(tmp);
+        }
+        System.out.println(res);
+        port.submitDataStringArray(msv, qCode, res);
+    }
+}
+
+25. loai bo trung nhau
+import vn.medianews.*;
+import java.util.*;
+public class LoaiBoTrungNhau {
+    public static void main(String[] args) throws Exception{
+        String msv = "B21DCCN033", qCode = "E2Axwwf3"; 
+        DataService_Service service = new DataService_Service();
+        DataService port = service.getDataServicePort();
+        List<Integer>a = port.getData(msv, qCode);
+        System.out.println(a);
+        int []cnt = new int[10005];
+        for(int x: a) cnt[x]++;
+        List<Integer>ans = new java.util.ArrayList<>();
+        for(int x: a){
+            if(cnt[x]>0){
+                ans.add(x);
+                cnt[x] = 0;
+            }
+        }
+        System.out.println(ans);
+        port.submitDataIntArray(msv, qCode, ans);
+    }
+}
+
+26. tong cac so
+import vn.medianews.*;
+import java.util.*;
+public class TongCacSo {
+    public static void main(String[] args) throws Exception{
+        String msv = "B21DCCN082", qCode = "hnVAHv3I"; 
+        DataService_Service service = new DataService_Service();
+        DataService port = service.getDataServicePort();
+        List<Integer>a = port.getData(msv, qCode);
+        System.out.println(a);
+        int tong = 0;
+        for(int x: a) tong+=x;
+        System.out.println(tong);
+        port.submitDataInt(msv, qCode, tong);
+    }
+}
+
+27. quan ly nhan vien 2
+import vn.medianews.*;
+import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+public class QuanLyNhanVien2 {
+    public static void main(String[] args) throws Exception{
+        String msv = "B21DCCN084", qCode = "L8CainEX"; 
+        ObjectService_Service service = new ObjectService_Service();
+        ObjectService port = service.getObjectServicePort();
+        Employee e = port.requestEmployee(msv, qCode);
+        System.out.println(e);
+        String bd = e.getStartDate().toString(), kt = e.getEndDate().toString();
+        bd = bd.substring(0, 10); kt = kt.substring(0, 10);
+        LocalDate stDay = LocalDate.parse(bd), enDay = LocalDate.parse(kt);
+        long tmp = ChronoUnit.DAYS.between(stDay, enDay);
+        int cnt = 0;
+        for(int i = 0;i<=tmp;i++){
+            LocalDate curDay = stDay.plusDays(i);
+            if(curDay.getDayOfWeek().getValue()<=5) cnt++;
+        }
+        e.setWorkingDays(cnt);
+        System.out.println(e);
+        port.submitEmployee(msv, qCode, e);
+    }
+}
+
+28. sap xep chan le
+import vn.medianews.*;
+import java.util.*;
+public class SXChanLe {
+    public static void main(String[] args) throws Exception{
+        String msv = "B21DCCN088", qCode = "0BEtJAT9"; 
+        DataService_Service service = new DataService_Service();
+        DataService port = service.getDataServicePort();
+        List<Integer>a = port.getData(msv, qCode);
+        System.out.println(a);
+        List<Integer>chan = new java.util.ArrayList<>(), le = new java.util.ArrayList<>(), ans = new java.util.ArrayList<>();
+        for(int x: a){
+            if(x%2==0) chan.add(x);
+            else le.add(x);
+        }
+        int k = Integer.min(chan.size(), le.size());
+        for(int i = 0;i < k;i++){
+            ans.add(chan.get(i)); ans.add(le.get(i));
+        }
+        int k1 = chan.size() - k, k2 = le.size() - k;
+        if(k1 > 0){
+            for(int i = k;i<chan.size();i++) ans.add(chan.get(i));
+        }
+        if(k2 > 0){
+            for(int i = k;i<le.size();i++) ans.add(le.get(i));
+        }
+        System.out.println(ans);
+        port.submitDataIntArray(msv, qCode, ans);
+    }
+}
+
+29. 
